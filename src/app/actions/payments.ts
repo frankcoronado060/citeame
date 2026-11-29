@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { can } from "@/lib/permissions";
 import { z } from "zod";
 import { SELLABLE_PLANS } from "@/lib/plans";
 import { accessState } from "@/lib/access";
@@ -24,7 +25,7 @@ export async function startCheckout(_prev: FormState, formData: FormData): Promi
   const cfg = wompiConfig();
   if (!cfg) return { error: t.paymentsUnavailable };
   if (accessState(clinic) === "suspendida") return { error: t.paymentSuspended };
-  if (user.role !== "owner") return { error: t.paymentOwnerOnly };
+  if (!can(user, "plan.pagar")) return { error: t.paymentOwnerOnly };
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: t.paymentInvalid };
 

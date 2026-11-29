@@ -11,6 +11,7 @@ import { newManageToken } from "@/lib/tokens";
 import { APPOINTMENT_STATUSES, DATA_CONSENT_VERSION, REFERRALS } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
+import { can } from "@/lib/permissions";
 import { createSession } from "@/lib/session";
 import { hasConflict, isSlotClash } from "@/lib/availability";
 import { RESERVED_SLUGS, normalizePhone, slugify } from "@/lib/format";
@@ -629,7 +630,7 @@ const staffSchema = (a: A) =>
 export async function addStaff(_prev: FormState, formData: FormData): Promise<FormState> {
   const { user, clinic } = await requireUser();
   const { m, a } = await actionMessages();
-  if (user.role !== "owner") return { error: a.ownerOnlyTeam };
+  if (!can(user, "equipo.gestionar")) return { error: a.ownerOnlyTeam };
   if (clinic.plan === "pro") return { error: a.staffNeedsPlan(m.common.plans.consultorio.name) };
   const values = formValues(formData, ["name", "email"]);
   const parsed = staffSchema(a).safeParse(Object.fromEntries(formData));
@@ -652,7 +653,7 @@ export async function addStaff(_prev: FormState, formData: FormData): Promise<Fo
 /** Quita el acceso de un miembro del equipo. No borra citas ni pacientes. */
 export async function removeStaff(formData: FormData) {
   const { user, clinic } = await requireUser();
-  if (user.role !== "owner") return;
+  if (!can(user, "equipo.gestionar")) return;
   const id = String(formData.get("id") ?? "");
   if (id === user.id) return;
   const db = await getDb();
@@ -676,7 +677,7 @@ const contactSchema = (a: A) =>
 export async function addContact(_prev: FormState, formData: FormData): Promise<FormState> {
   const { clinic, user } = await requireUser();
   const { a } = await actionMessages();
-  if (user.role !== "owner") return { error: a.ownerOnlyContacts };
+  if (!can(user, "numeros.gestionar")) return { error: a.ownerOnlyContacts };
   const values = formValues(formData, ["name", "phone", "role"]);
   const parsed = contactSchema(a).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error), values };
@@ -696,7 +697,7 @@ export async function addContact(_prev: FormState, formData: FormData): Promise<
 
 export async function removeContact(formData: FormData) {
   const { clinic, user } = await requireUser();
-  if (user.role !== "owner") return;
+  if (!can(user, "numeros.gestionar")) return;
   const id = String(formData.get("id") ?? "");
   const db = await getDb();
   const gone = await db
