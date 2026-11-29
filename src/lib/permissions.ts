@@ -19,6 +19,7 @@ export const PERMISSIONS = [
   "plan.pagar",
   "auditoria.ver",
   "datos.exportar",
+  "calendario.gestionar", // link de la agenda para Google Calendar, iPhone u Outlook
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -37,8 +38,8 @@ export type Role = (typeof ROLES)[number];
 const ALL_CLINICAL_OPS: Permission[] = ["agenda.ver", "agenda.gestionar", "pacientes.ver", "pacientes.gestionar", "conversaciones.ver", "conversaciones.responder"];
 
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  propietario: [...ALL_CLINICAL_OPS, "consultorio.configurar", "equipo.gestionar", "numeros.gestionar", "plan.pagar", "auditoria.ver", "datos.exportar"],
-  administrador: [...ALL_CLINICAL_OPS, "consultorio.configurar", "equipo.gestionar", "numeros.gestionar", "auditoria.ver"],
+  propietario: [...ALL_CLINICAL_OPS, "consultorio.configurar", "equipo.gestionar", "numeros.gestionar", "plan.pagar", "auditoria.ver", "datos.exportar", "calendario.gestionar"],
+  administrador: [...ALL_CLINICAL_OPS, "consultorio.configurar", "equipo.gestionar", "numeros.gestionar", "auditoria.ver", "calendario.gestionar"],
   medico: [...ALL_CLINICAL_OPS],
   especialista: [...ALL_CLINICAL_OPS],
   // Igual que la secretaria de hoy: maneja agenda, pacientes, conversaciones y la configuración del consultorio.

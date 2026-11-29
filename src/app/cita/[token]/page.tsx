@@ -11,6 +11,8 @@ import { formatCop, prettyPhone } from "@/lib/format";
 import { clinicHours } from "@/lib/queries";
 import { formatLongDate, formatTime12, localDateStr, localTimeStr } from "@/lib/time";
 import { ManageActions } from "./manage-actions";
+import { googleCalendarUrl } from "@/lib/ics";
+import { manageUrl } from "@/lib/tokens";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
@@ -68,6 +70,29 @@ async function ManageAppointment({ params }: { params: PageProps<"/cita/[token]"
             </a>
           )}
         </div>
+
+        {active && isFuture && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-medium">{t.addToCalendar}:</span>
+            <a
+              href={googleCalendarUrl({
+                start: appointment.startsAt,
+                end: appointment.endsAt,
+                title: t.calendarTitle(clinic.doctorName),
+                details: t.calendarDetails(service?.name ?? t.defaultService, manageUrl(token)),
+                location: [clinic.name, clinic.address, clinic.city].filter(Boolean).join(", "),
+              })}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 font-medium hover:border-brand-500"
+            >
+              {t.addGoogle}
+            </a>
+            <a href={`/cita/${token}/calendario`} className="inline-flex h-9 items-center rounded-lg border border-line-strong px-3 font-medium hover:border-brand-500">
+              {t.addOther}
+            </a>
+          </div>
+        )}
 
         {active && isFuture ? (
           <>

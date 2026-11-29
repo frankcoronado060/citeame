@@ -42,6 +42,7 @@ const fr: typeof es = {
     doneWhatsapp: "Nous vous écrirons sur WhatsApp pour confirmer et vous rappeler votre rendez-vous.",
     manageLink: "Voir, modifier ou annuler mon rendez-vous",
     saveLink: "Gardez ce lien : il vous permet de modifier ou d'annuler sans appeler.",
+    addToCalendar: "Ajouter à mon calendrier",
     waMessage: (clinicName: string, date: string, time: string) =>
       `Bonjour, je viens de prendre rendez-vous à ${clinicName} pour le ${date} à ${time}.`,
     writeClinic: "Écrire au cabinet",
@@ -74,6 +75,11 @@ const fr: typeof es = {
     cancelled: "Ce rendez-vous est annulé.",
     bookNew: "En prendre un nouveau",
     questions: (phone: string) => `Des questions ? WhatsApp du cabinet : ${phone}`,
+    calendarTitle: (doctor: string) => `Rendez-vous avec ${doctor}`,
+    calendarDetails: (service: string, url: string) => `${service}. Pour modifier ou annuler : ${url}`,
+    addToCalendar: "Ajouter à mon calendrier",
+    addGoogle: "Google Agenda",
+    addOther: "iPhone, Outlook ou autre",
   },
 
   manage: {

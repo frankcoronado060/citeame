@@ -17,6 +17,7 @@ Estados: ✅ existe y está probado · 🟡 parcial · ⛔ no existe · ⚖️ n
 | Exportación (derecho de acceso) | Ley 1581 art. 8 | El doctor descarga sus datos | 🟡 | Exportar los datos de **un** paciente cuando él los pida |
 | Supresión y retención | Ley 1581 arts. 8 y 15 | No hay borrado por paciente ni plazo de retención | ⛔ · ⚖️ | Definir plazos (decisión legal) y construir el borrado/anonimización |
 | Seguridad de sesiones | — | Contraseñas bcrypt, bloqueo tras 5 intentos, sesiones que se invalidan al cambiar contraseña, 2FA del admin | ✅ | 2FA opcional para doctores |
+| Calendario externo (Google, Apple, Microsoft) | Ley 1581 (transmisión a terceros) | Link privado de solo lectura; por defecto sin nombre del paciente, nunca notas ni motivos; el doctor lo puede cambiar o apagar; queda en la auditoría | ✅ · ⚖️ | Si el doctor activa los nombres, esos datos pasan a Google, Apple o Microsoft: debe constar en la autorización |
 | Archivos (fotos) | Ley 1581 (seguridad) | Fotos de pacientes solo con autorización escrita confirmada; URL no adivinable pero pública | 🟡 | Servir fotos con permiso (URL firmada) |
 | Incidentes de seguridad | Ley 1581; Circular Única SIC (reporte de incidentes) | No hay procedimiento escrito ni alertas | ⛔ · ⚖️ | Procedimiento de respuesta y reporte a la SIC; alertas de errores |
 | Copias de seguridad | — | Respaldo completo manual probado; Supabase Free sin respaldos automáticos | 🟡 | Supabase Pro o tarea automática diaria |

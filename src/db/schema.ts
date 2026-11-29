@@ -45,6 +45,10 @@ export const clinics = pgTable("clinics", {
   assistantEnabled: boolean("assistant_enabled").notNull().default(true),
   // Id del número en WhatsApp Cloud API (Meta). Con él el webhook sabe a qué consultorio llega cada mensaje.
   whatsappPhoneNumberId: text("whatsapp_phone_number_id").unique(),
+  // Link privado para ver la agenda en Google Calendar, iPhone u Outlook (solo lectura). Null = apagado.
+  calendarToken: text("calendar_token").unique(),
+  // Mostrar el nombre del paciente en ese calendario externo (por defecto no: son datos de salud).
+  calendarShowNames: boolean("calendar_show_names").notNull().default(false),
   // Acceso: la cuenta solo funciona si el administrador la activó (después del pago) y no se ha vencido.
   accessStatus: text("access_status", { enum: ACCESS_STATUSES }).notNull().default("pendiente"),
   plan: text("plan", { enum: PLANS }).notNull().default("pro"),

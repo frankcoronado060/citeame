@@ -42,6 +42,7 @@ const en: typeof es = {
     doneWhatsapp: "We'll message you on WhatsApp to confirm and remind you of your appointment.",
     manageLink: "View, reschedule or cancel my appointment",
     saveLink: "Save this link: you can use it to reschedule or cancel without calling.",
+    addToCalendar: "Add to my calendar",
     waMessage: (clinicName: string, date: string, time: string) =>
       `Hi, I just booked an appointment at ${clinicName} for ${date} at ${time}.`,
     writeClinic: "Message the practice",
@@ -74,6 +75,11 @@ const en: typeof es = {
     cancelled: "This appointment has been canceled.",
     bookNew: "Book a new one",
     questions: (phone: string) => `Questions? The practice's WhatsApp: ${phone}`,
+    calendarTitle: (doctor: string) => `Appointment with ${doctor}`,
+    calendarDetails: (service: string, url: string) => `${service}. To change or cancel: ${url}`,
+    addToCalendar: "Add to my calendar",
+    addGoogle: "Google Calendar",
+    addOther: "iPhone, Outlook or other",
   },
 
   manage: {

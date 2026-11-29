@@ -43,6 +43,7 @@ const es = {
     doneWhatsapp: "Te escribiremos por WhatsApp para confirmar y recordarte la cita.",
     manageLink: "Ver, cambiar o cancelar mi cita",
     saveLink: "Guarda este link: con él puedes cambiar o cancelar sin llamar.",
+    addToCalendar: "Agregar a mi calendario",
     waMessage: (clinicName: string, date: string, time: string) =>
       `Hola, acabo de agendar una cita en ${clinicName} para el ${date} a las ${time}.`,
     writeClinic: "Escribir al consultorio",
@@ -75,6 +76,11 @@ const es = {
     cancelled: "Esta cita está cancelada.",
     bookNew: "Agendar una nueva",
     questions: (phone: string) => `¿Dudas? WhatsApp del consultorio: ${phone}`,
+    calendarTitle: (doctor: string) => `Cita con ${doctor}`,
+    calendarDetails: (service: string, url: string) => `${service}. Para cambiar o cancelar: ${url}`,
+    addToCalendar: "Agregar a mi calendario",
+    addGoogle: "Google Calendar",
+    addOther: "iPhone, Outlook u otro",
   },
 
   manage: {
