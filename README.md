@@ -93,6 +93,14 @@ Cada consultorio necesita su `whatsapp_phone_number_id` en la tabla `clinics` pa
 - **Primeros pasos:** el Hoy del doctor nuevo muestra una lista (foto, dirección, precios, horario, preguntas frecuentes, notificaciones, probar a Ceci, primera cita en línea) que desaparece al completarla.
 - **Contra reservas falsas:** máximo 6 reservas por hora desde una misma conexión, máximo 3 citas próximas por celular en un consultorio, y un campo trampa invisible para robots.
 
+## Publicar (Supabase + Vercel)
+1. **Base de datos (Supabase, región us-west-2):** la dirección "Transaction pooler" (puerto 6543) va en `.env.local` como `DATABASE_URL_PRODUCCION`. La Data API está apagada y todas las tablas tienen RLS (la app entra como dueña de las tablas).
+2. **Tablas:** `npm run db:produccion` crea o actualiza las tablas en Supabase. Correrlo antes de publicar cada versión que traiga migraciones nuevas (carpeta `drizzle/`).
+3. **Vercel:** importar el repositorio de GitHub, región `pdx1` (Oregon, junto a la base; ya está en `vercel.json`). En Settings → Environment Variables pegar el contenido de `.env.produccion` (lo genera Claude desde `.env.local`, con `SESSION_SECRET` y `ADMIN_SETUP_TOKEN` nuevos). Cambiar `APP_URL` por la dirección final.
+4. **Después de publicar:** crear el administrador en `/admin/configurar?token=<ADMIN_SETUP_TOKEN>` y activar la verificación en dos pasos; en Wompi poner la URL de eventos `https://<dirección>/api/wompi`.
+5. **Respaldos:** el plan gratis de Supabase no deja descargar copias. Descargar una copia completa cada semana desde `/admin/respaldos` o con `npm run respaldo:produccion` (queda en `.data/respaldos-produccion/`). Restaurar: `node scripts/restaurar-produccion.mjs <archivo> --confirmo-borrar-todo`.
+6. **Probar contra Supabase desde el computador:** `npm run dev:supabase` (puerto 3200). Es lento desde Colombia (cada consulta viaja a Oregon); publicado en Vercel queda junto a la base.
+
 ## Estructura
 - `src/db/schema.ts`: tablas (multi-consultorio: todo cuelga de `clinics`).
 - `src/lib/availability.ts`: cálculo de horas libres. Lo usará también la recepcionista IA en la Fase 2.
