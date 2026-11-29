@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-ink: #13201c;
+  --color-muted: #5b6863;
+  --color-line: #e5e1d8;
+  --color-line-strong: #d3cec2;
+
+  --color-brand-50: #eaf4f1;
+  --color-brand-100: #cfe6df;
+  --color-brand-500: #13806d;
+  --color-brand-600: #0e6b5c;
+  --color-brand-700: #0a564a;
+  --color-brand-900: #06322b;
+
+  --color-coral-500: #f26b4b;
+  --color-coral-600: #dc5536;
+
+  --color-amber-soft: #fdf3dc;
+  --color-amber-ink: #8a5a00;
+  --color-red-soft: #fde8e4;
+  --color-red-ink: #a3321b;
+  --color-blue-soft: #e6eefc;
+  --color-blue-ink: #2a4f9e;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(19 32 28 / 0.04), 0 4px 16px -8px rgb(19 32 28 / 0.08);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-brand-100);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}

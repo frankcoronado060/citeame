@@ -1,0 +1,56 @@
+import type es from "./es";
+
+const fr: typeof es = {
+  metaTitle: "Citéame — La secrétaire qui ne laisse aucun trou",
+  metaDescription: "Prise de rendez-vous en ligne, rappels WhatsApp et une réceptionniste IA pour les médecins indépendants en Colombie.",
+  language: "Langue",
+  save: "Enregistrer",
+  saving: "Enregistrement…",
+  cancel: "Annuler",
+  delete: "Supprimer",
+  close: "Fermer",
+  back: "Retour",
+  confirm: "Vous êtes sûr ?",
+  copyLink: "Copier le lien",
+  copied: "Copié !",
+  logout: "Se déconnecter",
+  loading: "Chargement…",
+  required: "Obligatoire",
+  priceOnRequest: "Sur demande",
+  madeIn: "Fait en Colombie",
+  privacy: "Confidentialité",
+  terms: "Conditions",
+  pricing: "Tarifs",
+  login: "Se connecter",
+  signup: "Créer un compte",
+  perMonth: "/mois",
+  status: {
+    pendiente: "À confirmer",
+    confirmada: "Confirmé",
+    completada: "Reçu",
+    no_asistio: "Absent",
+    cancelada: "Annulé",
+  },
+  referral: {
+    instagram: "Instagram",
+    tiktok: "TikTok",
+    google: "Google",
+    referido: "On me l'a recommandé",
+    whatsapp: "WhatsApp",
+    otro: "Autre",
+  },
+  source: { panel: "Tableau de bord", pagina: "Site web", whatsapp: "WhatsApp" },
+  weekdays: ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"],
+  plans: {
+    piloto: { name: "Pilote", description: "Accès d'essai que l'équipe Citéame offre aux premiers médecins.", features: ["Tout le plan Pro", "Pendant la durée fixée par Citéame"] },
+    pro: {
+      name: "Pro",
+      description: "Pour le médecin indépendant.",
+      features: ["Votre propre page et prise de rendez-vous en ligne", "Réceptionniste IA sur WhatsApp", "Lien pour que le patient modifie ou annule", "Liste d'attente et revenus récupérés"],
+    },
+    consultorio: { name: "Cabinet", description: "Pour le médecin qui travaille avec une secrétaire.", features: ["Tout le plan Pro", "Un accès pour la secrétaire", "Support prioritaire"] },
+  },
+  months: (n: number) => (n === 1 ? "1 mois" : `${n} mois`),
+};
+
+export default fr;

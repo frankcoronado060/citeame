@@ -1,0 +1,1 @@
+ALTER TABLE "conversations" ADD COLUMN "locale" text DEFAULT 'es' NOT NULL;

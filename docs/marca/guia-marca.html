@@ -1,0 +1,331 @@
+<title>Marca Citéame</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
+<style>
+/* Layout: guía de marca en una columna ancha; cada sección es una "ficha" con título a la izquierda y contenido a la derecha en escritorio. */
+:root{
+  --consulta:#0E6B5C;      /* verde consulta: confianza, salud, sin parecerse al verde de WhatsApp */
+  --consulta-soft:#DCEEEA;
+  --ambar:#F5B32F;         /* la tilde: solo para la marca y la acción principal */
+  --tinta:#10201C;
+  --gris:#56645F;
+  --niebla:#F2F6F5;        /* fondo frío, no crema */
+  --papel:#FFFFFF;
+  --hueco:#BFD0CB;
+  --display:"Plus Jakarta Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --body:"Geist", "Segoe UI", system-ui, sans-serif;
+  --mono:"Geist Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --consulta:#3FB9A2;--consulta-soft:#16332D;--ambar:#FFC24D;--tinta:#E8F0EE;--gris:#9BABA6;--niebla:#0C1513;--papel:#132220;--hueco:#2E4440;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --consulta:#3FB9A2;--consulta-soft:#16332D;--ambar:#FFC24D;--tinta:#E8F0EE;--gris:#9BABA6;--niebla:#0C1513;--papel:#132220;--hueco:#2E4440;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--niebla);color:var(--tinta);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 80px;display:flex;flex-direction:column;gap:72px}
+h1,h2,h3{font-family:var(--display);letter-spacing:-0.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,34px);font-weight:700}
+h3{font-size:19px;font-weight:700}
+p{margin:0;max-width:62ch}
+.lbl{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gris)}
+.sec{display:grid;grid-template-columns:260px 1fr;gap:32px;align-items:start}
+.sec > header{display:flex;flex-direction:column;gap:10px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px)}
+.sec > header p{color:var(--gris);font-size:15px}
+.body{display:flex;flex-direction:column;gap:24px;min-width:0}
+@media (max-width:820px){.sec{grid-template-columns:1fr;gap:18px}.sec > header{position:static}}
+
+/* Wordmark: la tilde es una pastilla ámbar inclinada (una cita agendada) */
+.wm{font-family:var(--display);font-weight:700;letter-spacing:-0.04em;line-height:1;color:var(--tinta);white-space:nowrap}
+.wm .e{position:relative;display:inline-block}
+.wm .tl{position:absolute;left:54%;top:.15em;width:.34em;height:.14em;border-radius:.08em;background:var(--ambar);transform:translateX(-50%) rotate(-24deg)}
+.wm.inv{color:#fff}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+.hero .wm{font-size:clamp(64px,11vw,128px)}
+.hero .claim{font-family:var(--display);font-weight:700;font-size:clamp(22px,2.6vw,30px);margin-top:18px;max-width:20ch;text-wrap:balance}
+.hero .sub{color:var(--gris);margin-top:14px}
+@media (max-width:820px){.hero{grid-template-columns:1fr}}
+
+/* El hueco que se llena */
+.slotbox{background:var(--papel);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.agenda{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.agenda .s{height:34px;border-radius:9px;background:var(--consulta-soft)}
+.agenda .s.full{background:var(--consulta)}
+.agenda .s.gap{position:relative;border:2px dashed var(--hueco);background:transparent;animation:llenar 2.4s ease .6s both}
+.agenda .s.gap::after{content:"";position:absolute;right:8px;top:-7px;width:20px;height:8px;border-radius:4px;background:var(--ambar);transform:rotate(-24deg);animation:tilde 2.4s ease .6s both}
+@keyframes llenar{0%,45%{background:transparent;border-color:var(--hueco)}60%,100%{background:var(--consulta);border-color:var(--consulta)}}
+@keyframes tilde{0%,55%{opacity:0;transform:translateY(-14px) rotate(-24deg)}75%{opacity:1;transform:translateY(2px) rotate(-24deg)}100%{opacity:1;transform:translateY(0) rotate(-24deg)}}
+@media (prefers-reduced-motion:reduce){.agenda .s.gap,.agenda .s.gap::after{animation:none;background:var(--consulta);border-color:var(--consulta);opacity:1}}
+.slotbox .cap{font-size:14px;color:var(--gris)}
+.slotbox .cap b{color:var(--tinta)}
+.btn{align-self:flex-start;font:500 14px var(--body);color:var(--consulta);background:transparent;border:1.5px solid var(--consulta);border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
+
+/* Dolores */
+.dolores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dolor{background:var(--papel);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.dolor .q{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.25}
+.dolor .a{font-size:15px;color:var(--gris)}
+.dolor .a b{color:var(--consulta);font-weight:600}
+@media (max-width:620px){.dolores{grid-template-columns:1fr}}
+
+/* Logo */
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{border-radius:16px;padding:28px 22px;display:flex;flex-direction:column;gap:16px;align-items:flex-start;background:var(--papel);min-width:0}
+.tile .note{font-size:14px;color:var(--gris)}
+.tile.dark{background:#0E6B5C}
+.tile.dark .note{color:#CFE6DF}
+.tile.coral{background:#10201C}
+.tile.coral .note{color:#B8C6C2}
+.old{display:flex;align-items:center;gap:10px;font:600 26px var(--body);opacity:.75}
+.sizes{display:flex;align-items:end;gap:22px;flex-wrap:wrap}
+.sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12px var(--mono);color:var(--gris)}
+.logos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.logos,.compare{grid-template-columns:1fr}}
+.no{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.no div{border:1.5px solid var(--hueco);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--gris)}
+.no b{display:block;color:var(--tinta);margin-bottom:2px}
+
+/* Color */
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.sw{border-radius:16px;overflow:hidden;background:var(--papel)}
+.sw .chip{height:92px}
+.sw .t{padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.sw .t b{font-family:var(--display);font-size:16px}
+.sw .t span{font:500 12px var(--mono);color:var(--gris)}
+.sw .t small{font-size:13px;color:var(--gris)}
+.ratio{display:flex;height:22px;border-radius:999px;overflow:hidden}
+
+/* Tipografía */
+.type{background:var(--papel);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:18px}
+.type .big{font-family:var(--display);font-weight:700;font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-0.03em}
+.type .row{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:baseline;border-top:1px solid var(--hueco);padding-top:14px}
+@media (max-width:620px){.type .row{grid-template-columns:1fr;gap:4px}}
+
+/* Ceci */
+.ceci{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start}
+@media (max-width:900px){.ceci{grid-template-columns:1fr}}
+.traits{display:flex;flex-direction:column;gap:12px}
+.trait{display:grid;grid-template-columns:120px 1fr;gap:12px;font-size:15px}
+.trait b{font-family:var(--display)}
+.phone{background:var(--papel);border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:10px;max-width:100%}
+.phone .top{display:flex;align-items:center;gap:10px;padding:4px 4px 10px;border-bottom:1px solid var(--hueco)}
+.phone .top b{font-family:var(--display);font-size:15px;display:block;line-height:1.2}
+.phone .top span{font-size:12px;color:var(--gris)}
+.msg{max-width:84%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4}
+.msg.p{align-self:flex-end;background:var(--consulta-soft);border-bottom-right-radius:4px}
+.msg.c{align-self:flex-start;background:var(--niebla);border-bottom-left-radius:4px}
+.msg .h{display:block;font:500 11px var(--mono);color:var(--gris);margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{font-size:13px;border:1.5px solid var(--consulta);color:var(--consulta);border-radius:999px;padding:3px 10px}
+
+/* Frases */
+.frases{display:flex;flex-direction:column;gap:10px}
+.frase{display:grid;grid-template-columns:150px 1fr;gap:16px;background:var(--papel);border-radius:14px;padding:16px 18px;align-items:baseline}
+.frase q{font-family:var(--display);font-weight:700;font-size:21px;quotes:none}
+@media (max-width:620px){.frase{grid-template-columns:1fr;gap:4px}}
+.tono{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tono div{background:var(--papel);border-radius:14px;padding:16px;font-size:15px}
+.tono .si{border-left:4px solid var(--consulta)}
+.tono .nn{border-left:4px solid var(--hueco)}
+@media (max-width:620px){.tono{grid-template-columns:1fr}}
+
+/* Contenido */
+.video{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.frame{aspect-ratio:9/16;max-width:100%;border-radius:16px;background:#10201C;color:#fff;padding:16px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.frame .t{font-family:var(--display);font-weight:700;font-size:clamp(18px,2.2vw,24px);line-height:1.1}
+.frame .t em{font-style:normal;color:#FFC24D}
+.frame .k{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#9FB5AF}
+.frame.f2{background:#0E6B5C}
+.frame.f3{background:#F2F6F5;color:#10201C}
+.frame.f3 .k{color:#56645F}
+@media (max-width:620px){.video{grid-template-columns:1fr 1fr}.video .frame:last-child{grid-column:span 2;aspect-ratio:16/10}}
+
+ol.next{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+ol.next li{padding-left:4px}
+ol.next b{font-family:var(--display)}
+</style>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div>
+      <p class="lbl">Identidad de marca · borrador 1 · 28 nov 2026</p>
+      <div style="margin-top:18px"><span class="wm">cit<span class="e">e<span class="tl"></span></span>ame</span></div>
+      <p class="claim">La secretaria que no deja huecos.</p>
+      <p class="sub">Toda la marca sale de una sola imagen: un hueco en la agenda que se llena solo. La tilde ámbar es esa cita que llega y cae en su lugar.</p>
+    </div>
+    <div class="slotbox" aria-label="Animación: un espacio vacío de la agenda se llena y le cae la tilde">
+      <span class="lbl">Jueves · agenda de la Dra. Ana</span>
+      <div class="agenda" id="agenda">
+        <div class="s full"></div><div class="s full"></div><div class="s"></div><div class="s full"></div>
+        <div class="s full"></div><div class="s gap"></div><div class="s full"></div><div class="s"></div>
+        <div class="s full"></div><div class="s full"></div><div class="s full"></div><div class="s full"></div>
+      </div>
+      <p class="cap">Un paciente canceló a las 10:30. <b>Ceci le ofreció el espacio a la lista de espera y se llenó en 6 minutos.</b></p>
+      <button class="btn" id="replay" type="button">Ver otra vez</button>
+    </div>
+  </section>
+
+  <section class="sec">
+    <header><span class="lbl">01 · De dónde sale</span><h2>Los dolores que la marca tiene que recordar</h2><p>Cada pieza de marca responde a uno de estos cuatro dolores del médico independiente. Si una pieza no toca ninguno, sobra.</p></header>
+    <div class="body">
+      <div class="dolores">
+        <div class="dolor"><span class="lbl">El hueco</span><p class="q">"Me dejaron plantado otra vez."</p><p class="a">Cada paciente que no llega es una consulta que no se cobra. <b>Símbolo: el hueco que se llena.</b></p></div>
+        <div class="dolor"><span class="lbl">El celular</span><p class="q">"Tengo 47 mensajes sin leer y estoy en consulta."</p><p class="a">Contestar "¿tiene cita el jueves?" todo el día. <b>Respuesta: Ceci contesta por ti.</b></p></div>
+        <div class="dolor"><span class="lbl">La noche</span><p class="q">"Me escriben a las 11 p. m. y el domingo."</p><p class="a">Los pacientes escriben cuando pueden, no en horario de oficina. <b>Promesa: Ceci no duerme.</b></p></div>
+        <div class="dolor"><span class="lbl">La complicación</span><p class="q">"Esos programas son para clínicas, no para mí."</p><p class="a">Contratos largos, sistemas difíciles, precios para empresas. <b>Promesa: lista en 5 minutos, mes a mes.</b></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <header><span class="lbl">02 · El logo</span><h2>La tilde es la marca</h2><p>Rappi tiene el bigote y Mercado Libre el apretón de manos. Citéame tiene la tilde: una pastilla ámbar inclinada, como una cita agendada que cae en su lugar.</p></header>
+    <div class="body">
+      <div class="compare">
+        <div class="tile">
+          <span class="lbl">Antes</span>
+          <span class="old">
+            <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0E6B5C"/><rect x="8" y="10" width="16" height="14" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 7.5v4M20 7.5v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="m12.6 17.4 2.4 2.4 4.6-4.8" fill="none" stroke="#F26B4B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Citéame
+          </span>
+          <p class="note">Calendario con un chulito: es lo que usan casi todas las apps de agenda. Correcto, pero no se recuerda.</p>
+        </div>
+        <div class="tile">
+          <span class="lbl">Ahora</span>
+          <span style="display:flex;align-items:center;gap:12px">
+            <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0E6B5C"/><path d="M19 39 H45 A13 13 0 1 0 41.96 47.36" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="29" y="13.5" width="14" height="6" rx="3" fill="#F5B32F" transform="rotate(-24 36 16.5)"/></svg>
+            <span class="wm" style="font-size:42px">cit<span class="e">e<span class="tl"></span></span>ame</span>
+          </span>
+          <p class="note">Minúsculas, cercano y una sola forma propia. Se reconoce aunque solo se vea la tilde.</p>
+        </div>
+      </div>
+
+      <div class="logos">
+        <div class="tile dark"><span class="wm inv" style="font-size:40px">cit<span class="e">e<span class="tl"></span></span>ame</span><p class="note">Sobre verde consulta: portadas, final de videos.</p></div>
+        <div class="tile coral"><span class="wm inv" style="font-size:40px">cit<span class="e">e<span class="tl"></span></span>ame</span><p class="note">Sobre tinta: miniaturas y anuncios.</p></div>
+        <div class="tile">
+          <div class="sizes">
+            <figure><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0E6B5C"/><path d="M19 39 H45 A13 13 0 1 0 41.96 47.36" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="29" y="13.5" width="14" height="6" rx="3" fill="#F5B32F" transform="rotate(-24 36 16.5)"/></svg>App</figure>
+            <figure><svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0E6B5C"/><path d="M19 39 H45 A13 13 0 1 0 41.96 47.36" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="29" y="13.5" width="14" height="6" rx="3" fill="#F5B32F" transform="rotate(-24 36 16.5)"/></svg>32 px</figure>
+            <figure><svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0E6B5C"/><path d="M19 39 H45 A13 13 0 1 0 41.96 47.36" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="29" y="13.5" width="14" height="6" rx="3" fill="#F5B32F" transform="rotate(-24 36 16.5)"/></svg>16 px</figure>
+          </div>
+          <p class="note">El ícono funciona hasta en la pestaña del navegador.</p>
+        </div>
+      </div>
+
+      <div class="no">
+        <div><b>Nada de verde WhatsApp</b>Ni su color ni su globo de chat. Es marca de Meta y nos confunde con ellos.</div>
+        <div><b>Nada de estetoscopios ni cruces</b>Todas las marcas de salud los usan. Además, no damos consejos médicos.</div>
+        <div><b>No cambiar la tilde</b>Siempre ámbar, siempre inclinada a la izquierda y siempre la misma pastilla.</div>
+        <div><b>No escribirlo en mayúsculas</b>"citéame" en minúsculas en el logo. En el texto normal, "Citéame".</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <header><span class="lbl">03 · Color</span><h2>Verde consulta y la tilde ámbar</h2><p>El verde da confianza de salud sin parecerse a WhatsApp. El ámbar se usa poco y por eso se nota: solo en la tilde y en el botón principal.</p></header>
+    <div class="body">
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#0E6B5C"></div><div class="t"><b>Verde consulta</b><span>#0E6B5C</span><small>Marca, botones, fondos de portada</small></div></div>
+        <div class="sw"><div class="chip" style="background:#F5B32F"></div><div class="t"><b>Tilde ámbar</b><span>#F5B32F</span><small>La tilde y la acción principal. Nada más</small></div></div>
+        <div class="sw"><div class="chip" style="background:#10201C"></div><div class="t"><b>Tinta</b><span>#10201C</span><small>Texto y fondos oscuros</small></div></div>
+        <div class="sw"><div class="chip" style="background:#F2F6F5;border-bottom:1px solid var(--hueco)"></div><div class="t"><b>Niebla</b><span>#F2F6F5</span><small>Fondo claro. Frío, limpio, de consultorio</small></div></div>
+        <div class="sw"><div class="chip" style="background:repeating-linear-gradient(135deg,#BFD0CB 0 6px,#DCEEEA 6px 12px)"></div><div class="t"><b>Hueco</b><span>#BFD0CB</span><small>Líneas punteadas, espacios vacíos</small></div></div>
+      </div>
+      <div><p class="lbl" style="margin-bottom:8px">Proporción en una pieza típica</p>
+        <div class="ratio" role="img" aria-label="Niebla 55%, verde consulta 25%, tinta 15%, ámbar 5%"><span style="flex:55;background:#F2F6F5"></span><span style="flex:25;background:#0E6B5C"></span><span style="flex:15;background:#10201C"></span><span style="flex:5;background:#F5B32F"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <header><span class="lbl">04 · Letra</span><h2>Elegante, moderna y profesional</h2><p>Plus Jakarta Sans para títulos y logo: limpia, geométrica y seria, con un toque cálido en las curvas. Es el tipo de letra de las marcas de software de primer nivel. Geist para todo lo demás, que ya es la letra de la app.</p></header>
+    <div class="body">
+      <div class="type">
+        <p class="big">Ceci ya le contestó a sus 47 pacientes.</p>
+        <div class="row"><span class="lbl">Títulos</span><span style="font-family:var(--display);font-weight:700;font-size:22px">Plus Jakarta Sans · Bold 700 · espaciado cerrado</span></div>
+        <div class="row"><span class="lbl">Texto</span><span>Geist · Regular 400 y Medium 500. Para la app, los mensajes y los subtítulos de los videos.</span></div>
+        <div class="row"><span class="lbl">Datos</span><span style="font-family:var(--mono)">Geist Mono · 10:30 a. m. · $120.000</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <header><span class="lbl">05 · El personaje</span><h2>Ceci, la secretaria</h2><p>La IA tiene nombre y personalidad para que la gente la recuerde. Nadie comparte "un bot"; sí comparten a Ceci contestando a las 11 p. m.</p></header>
+    <div class="body">
+      <div class="ceci">
+        <div class="traits">
+          <div class="trait"><b>Por qué "Ceci"</b><span>Viene de "secretaria" y de "Citéame". Es corto, colombiano y suena a una persona de confianza.</span></div>
+          <div class="trait"><b>Con pacientes</b><span>Habla de usted, amable y breve, como la mejor secretaria de consultorio. Siempre dice que es la asistente virtual.</span></div>
+          <div class="trait"><b>Con el doctor</b><span>De tú, directa: "Mañana tienes 8 citas, 2 sin confirmar".</span></div>
+          <div class="trait"><b>Lo que nunca hace</b><span>Dar consejos médicos. Si le preguntan, le pasa la conversación al doctor.</span></div>
+          <div class="trait"><b>Su avatar</b><span style="display:flex;gap:10px;align-items:center"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#F5B32F"/><path d="M19 39 H45 A13 13 0 1 0 41.96 47.36" fill="none" stroke="#10201C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="29" y="13.5" width="14" height="6" rx="3" fill="#0E6B5C" transform="rotate(-24 36 16.5)"/></svg>El mismo ícono con los colores invertidos.</span></div>
+        </div>
+        <div class="phone" aria-label="Ejemplo de conversación con Ceci">
+          <div class="top"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#F5B32F"/><path d="M19 39 H45 A13 13 0 1 0 41.96 47.36" fill="none" stroke="#10201C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="29" y="13.5" width="14" height="6" rx="3" fill="#0E6B5C" transform="rotate(-24 36 16.5)"/></svg><div><b>Consultorio Dra. Ana Ruiz</b><span>Ceci, asistente virtual</span></div></div>
+          <div class="msg p">Buenas noches, ¿tiene cita para el jueves?<span class="h">11:12 p. m.</span></div>
+          <div class="msg c">¡Buenas noches! Soy Ceci, la asistente virtual de la Dra. Ana. El jueves tengo estos espacios:<span class="h">11:12 p. m.</span></div>
+          <div class="chips"><span>9:00 a. m.</span><span>10:30 a. m.</span><span>4:00 p. m.</span></div>
+          <div class="msg p">10:30 porfa<span class="h">11:13 p. m.</span></div>
+          <div class="msg c">Listo, quedó agendado el jueves a las 10:30 a. m. Le escribo un día antes para confirmar.<span class="h">11:13 p. m.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <header><span class="lbl">06 · Cómo habla</span><h2>Frases y tono</h2><p>Pocas frases, repetidas siempre igual. Lo que se repite es lo que la gente recuerda.</p></header>
+    <div class="body">
+      <div class="frases">
+        <div class="frase"><span class="lbl">Promesa</span><q>La secretaria que no deja huecos.</q></div>
+        <div class="frase"><span class="lbl">Cierre de video</span><q>¿Huecos en tu agenda? Citéame.</q></div>
+        <div class="frase"><span class="lbl">Del personaje</span><q>Tranquilo, doc. Ceci ya contestó.</q></div>
+        <div class="frase"><span class="lbl">Precio</span><q>Lista en 5 minutos. Mes a mes.</q></div>
+      </div>
+      <div class="tono">
+        <div class="si"><b>Así sí</b><br>"Este mes te recuperamos 7 citas: $840.000 que sí entraron."</div>
+        <div class="nn"><b>Así no</b><br>"Plataforma omnicanal de gestión de agendamiento con IA."</div>
+        <div class="si"><b>Así sí</b><br>Humor con situaciones reales del consultorio.</div>
+        <div class="nn"><b>Así no</b><br>Promesas médicas o de salud. Hablamos de agenda y de plata, nunca de diagnósticos.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <header><span class="lbl">07 · En el contenido</span><h2>Cómo se ve en un video</h2><p>Cada video termina igual: el hueco punteado se llena, cae la tilde con un "tic" y aparece el logo. Ese final, repetido en cada pieza, es lo que hace que la marca se quede.</p></header>
+    <div class="body">
+      <div class="video">
+        <div class="frame"><span class="k">Gancho</span><p class="t">47 mensajes sin leer.<br><em>Y estás en consulta.</em></p><span class="k">Sketch del consultorio</span></div>
+        <div class="frame f2"><span class="k">Demo</span><p class="t">11:12 p. m.<br>Ceci agenda sola.</p><span class="k">Pantalla del celular</span></div>
+        <div class="frame f3"><span class="k">Cierre (siempre igual)</span><span class="wm" style="font-size:34px;color:#10201C">cit<span class="e">e<span class="tl" style="background:#F5B32F"></span></span>ame</span><span class="k">¿Huecos en tu agenda? Citéame.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <header><span class="lbl">08 · Siguientes pasos</span><h2>Para que esto sea de verdad tuyo</h2></header>
+    <div class="body">
+      <ol class="next">
+        <li><b>Revisar y registrar la marca en la SIC.</b> Buscar que "Citéame" esté libre en la clase de software (clase 9 y 42) y registrarla antes del lanzamiento.</li>
+        <li><b>Pasar el logo a curvas.</b> Esta versión usa la letra Plus Jakarta Sans. Para impresión y para la app hay que convertirlo en un archivo vectorial fijo.</li>
+        <li><b>Aplicarlo en la app.</b> Cambiar el logo, el ícono y la letra de títulos (hoy usa Fraunces) en el código. Lo hace la sesión que construye la app.</li>
+        <li><b>Grabar el "tic".</b> Un sonido corto y propio para el momento en que cae la tilde. Va en todos los cierres de video.</li>
+      </ol>
+    </div>
+  </section>
+
+</div>
+<script>
+document.getElementById('replay').addEventListener('click', function(){
+  var g = document.querySelector('.agenda .s.gap');
+  if(!g) return;
+  var n = g.cloneNode(true);
+  g.parentNode.replaceChild(n, g);
+});
+</script>

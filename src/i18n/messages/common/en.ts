@@ -1,0 +1,56 @@
+import type es from "./es";
+
+const en: typeof es = {
+  metaTitle: "Citéame — The assistant that leaves no gaps",
+  metaDescription: "Online booking, WhatsApp reminders and an AI receptionist for independent doctors in Colombia.",
+  language: "Language",
+  save: "Save",
+  saving: "Saving…",
+  cancel: "Cancel",
+  delete: "Delete",
+  close: "Close",
+  back: "Back",
+  confirm: "Are you sure?",
+  copyLink: "Copy link",
+  copied: "Copied!",
+  logout: "Log out",
+  loading: "Loading…",
+  required: "Required",
+  priceOnRequest: "Ask for price",
+  madeIn: "Made in Colombia",
+  privacy: "Privacy",
+  terms: "Terms",
+  pricing: "Pricing",
+  login: "Log in",
+  signup: "Sign up",
+  perMonth: "/month",
+  status: {
+    pendiente: "To confirm",
+    confirmada: "Confirmed",
+    completada: "Seen",
+    no_asistio: "No-show",
+    cancelada: "Cancelled",
+  },
+  referral: {
+    instagram: "Instagram",
+    tiktok: "TikTok",
+    google: "Google",
+    referido: "Someone recommended you",
+    whatsapp: "WhatsApp",
+    otro: "Other",
+  },
+  source: { panel: "Dashboard", pagina: "Website", whatsapp: "WhatsApp" },
+  weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  plans: {
+    piloto: { name: "Pilot", description: "Trial access the Citéame team gives to the first doctors.", features: ["Everything in Pro", "For the time Citéame decides"] },
+    pro: {
+      name: "Pro",
+      description: "For the independent doctor.",
+      features: ["Your own page and online booking", "AI receptionist on WhatsApp", "Link for patients to reschedule or cancel", "Waitlist and recovered revenue"],
+    },
+    consultorio: { name: "Practice", description: "For doctors who work with an assistant.", features: ["Everything in Pro", "A login for your assistant", "Priority support"] },
+  },
+  months: (n: number) => (n === 1 ? "1 month" : `${n} months`),
+};
+
+export default en;
