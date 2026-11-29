@@ -6,11 +6,16 @@ Cada decisión dice qué se eligió, por qué y qué la haría cambiar. Fecha de
 
 ## D1. La base de datos es la última barrera contra citas dobles
 
-**Decisión.** Una regla de exclusión de PostgreSQL (`appointments_sin_choques`, migración 0015) impide guardar dos citas no canceladas que se crucen en el mismo consultorio:
+**Decisión.** Una regla de exclusión de PostgreSQL (`appointments_sin_choques`, migraciones 0015 y 0019) impide guardar dos citas activas que se crucen en el mismo consultorio:
 
 ```sql
-EXCLUDE USING gist (clinic_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE (status <> 'cancelada')
+EXCLUDE USING gist (clinic_id WITH =, tstzrange(starts_at, ends_at) WITH &&)
+  WHERE (status IN ('pendiente', 'confirmada') AND NOT sobrecupo)
 ```
+
+**Solo citas activas.** Una cita completada o a la que el paciente no llegó ya no ocupa el horario (el doctor puede meter a otro paciente en ese espacio). La disponibilidad de la app usa la misma regla.
+
+**Sobrecupo.** Muchos médicos agendan a dos pacientes a la misma hora a propósito. Desde el panel, si ya hay una cita, aparece el aviso "Ya hay una cita a esa hora. ¿Quieres agendarla como sobrecupo?" y la cita se guarda con `sobrecupo = true`, fuera de la regla. Nunca sobre un día bloqueado. La página pública y Ceci nunca crean sobrecupos, y un sobrecupo sigue ocupando el horario para ellas.
 
 **Por qué.** Todas las rutas (panel, página pública, link del paciente, Ceci, lista de espera) ya revisaban la disponibilidad antes de guardar, pero entre "revisar" y "guardar" hay un instante en que dos personas pueden tomar el mismo espacio. La regla lo cierra sin bloqueos manuales ni colas. Cada ruta convierte el rechazo de la base (código `23P01`) en el mensaje normal de "ese horario ya está ocupado".
 
@@ -84,4 +89,4 @@ memberships (user_id, organization_id, clinic_id nullable = toda la organizació
 
 ## D7. Migraciones: nunca automáticas en producción
 
-Las migraciones 0015–0018 están en la rama y probadas en PGlite. **No se aplicaron en Supabase.** Para publicarlas: respaldo (`npm run respaldo:produccion`), luego `npm run db:produccion`, y recién después unir la rama a `main`. La 0015 falla si ya existieran citas cruzadas; hoy producción solo tiene datos de prueba.
+Las migraciones 0015–0019 están en la rama y probadas en PGlite. **No se aplicaron en Supabase.** Para publicarlas: respaldo (`npm run respaldo:produccion`), luego `npm run db:produccion`, y recién después unir la rama a `main`. Antes de migrar, `db:produccion` revisa (solo leyendo) si ya hay citas activas cruzadas en un consultorio: si las hay, se detiene, las lista por id y hora (sin nombres) y no cambia nada. Hoy producción solo tiene datos de prueba.

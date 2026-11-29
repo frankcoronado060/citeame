@@ -89,6 +89,15 @@ export function NewAppointmentForm({ patients, services, defaultDate }: { patien
         <Textarea id="notes" name="notes" rows={2} defaultValue={v.notes} />
       </Field>
 
+      {v.askOverbook === "1" && (
+        <div className="space-y-2 rounded-lg bg-amber-soft px-3 py-3 text-sm">
+          <p className="text-amber-ink">{t.overbookHint}</p>
+          <SubmitButton name="sobrecupo" value="1" variant="secondary" className="w-full" pendingText={t.scheduling}>
+            {t.overbookConfirm}
+          </SubmitButton>
+        </div>
+      )}
+
       <SubmitButton className="w-full" pendingText={t.scheduling}>
         {t.submit}
       </SubmitButton>

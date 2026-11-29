@@ -1,7 +1,7 @@
 import "server-only";
-import { and, eq, gt, isNull, lt, ne } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lt, ne } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import type { Clinic } from "@/db/schema";
+import { ACTIVE_APPOINTMENT_STATUSES, type Clinic } from "@/db/schema";
 import { addDays, localDateStr, minutesToTime, timeToMinutes, weekdayOf, zonedToUtc } from "./time";
 
 const SLOT_STEP_MIN = 15;
@@ -43,7 +43,7 @@ export async function getAvailableSlots(
       .where(
         and(
           eq(schema.appointments.clinicId, clinic.id),
-          ne(schema.appointments.status, "cancelada"),
+          inArray(schema.appointments.status, [...ACTIVE_APPOINTMENT_STATUSES]),
           lt(schema.appointments.startsAt, dayEnd),
           gt(schema.appointments.endsAt, dayStart),
         ),
@@ -97,25 +97,33 @@ async function activeHolds(clinicId: string, from: Date, to: Date, now: Date) {
     );
 }
 
-/** Revisa si un rango choca con otra cita (no cancelada), un bloqueo o un horario apartado. */
+/** Revisa si un rango choca con otra cita activa, un bloqueo o un horario apartado. */
 export async function hasConflict(clinicId: string, startsAt: Date, endsAt: Date, ignoreAppointmentId?: string) {
+  return (await conflictReason(clinicId, startsAt, endsAt, ignoreAppointmentId)) !== null;
+}
+
+/**
+ * Con qué choca un rango: otra cita activa ("cita"), un día bloqueado o un horario apartado ("bloqueo"), o nada.
+ * Solo un choque con otra cita se puede agendar como sobrecupo (desde el panel).
+ */
+export async function conflictReason(clinicId: string, startsAt: Date, endsAt: Date, ignoreAppointmentId?: string): Promise<"cita" | "bloqueo" | null> {
   const db = await getDb();
-  if ((await activeHolds(clinicId, startsAt, endsAt, new Date())).length) return true;
+  if ((await activeHolds(clinicId, startsAt, endsAt, new Date())).length) return "bloqueo";
   const conds = [
     eq(schema.appointments.clinicId, clinicId),
-    ne(schema.appointments.status, "cancelada"),
+    inArray(schema.appointments.status, [...ACTIVE_APPOINTMENT_STATUSES]),
     lt(schema.appointments.startsAt, endsAt),
     gt(schema.appointments.endsAt, startsAt),
   ];
   if (ignoreAppointmentId) conds.push(ne(schema.appointments.id, ignoreAppointmentId));
   const [appt] = await db.select({ id: schema.appointments.id }).from(schema.appointments).where(and(...conds)).limit(1);
-  if (appt) return true;
   const [off] = await db
     .select({ id: schema.timeOff.id })
     .from(schema.timeOff)
     .where(and(eq(schema.timeOff.clinicId, clinicId), lt(schema.timeOff.startsAt, endsAt), gt(schema.timeOff.endsAt, startsAt)))
     .limit(1);
-  return Boolean(off);
+  if (off) return "bloqueo";
+  return appt ? "cita" : null;
 }
 
 /**

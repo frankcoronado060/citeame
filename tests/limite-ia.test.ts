@@ -13,6 +13,9 @@ vi.mock("@anthropic-ai/sdk", () => ({
   },
 }));
 
+const notifyClinic = vi.fn(async () => {});
+vi.mock("@/lib/push", () => ({ notifyClinic, shortName: (n: string) => n }));
+
 const { handleIncomingMessage } = await import("@/lib/assistant/engine");
 const { createClinic } = await import("./helpers");
 const { aiUsageForClinic } = await import("@/lib/assistant/usage");
@@ -29,6 +32,11 @@ describe("topes de uso de la IA", () => {
     expect(create).toHaveBeenCalledTimes(2); // no llamó al modelo
     expect(third.status).toBe("pasada_a_doctor");
     expect(third.replies).toHaveLength(1);
+    // Al doctor le llega el aviso del pase, una sola vez por conversación.
+    expect(notifyClinic).toHaveBeenCalledTimes(1);
+    expect(notifyClinic).toHaveBeenCalledWith(clinic.id, expect.objectContaining({ tag: `pase-${third.conversationId}` }));
+    await send("3001110001");
+    expect(notifyClinic).toHaveBeenCalledTimes(1);
 
     await send("3002220002"); // otro número: tercera respuesta del día
     expect(create).toHaveBeenCalledTimes(3);

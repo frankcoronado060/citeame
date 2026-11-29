@@ -315,6 +315,13 @@ export async function handleIncomingMessage(params: { clinicId: string; phone: s
         .set({ status: "pasada_a_doctor", handoffReason: "otra", handedOffAt: now })
         .where(eq(schema.conversations.id, conversationId));
       await saveMessage(conversationId, "sistema", "Pasada al doctor: se alcanzó el límite de respuestas de la IA.");
+      // Una sola vez por conversación: solo al pasar de "ia" a "pasada_a_doctor".
+      await notifyClinic(clinic.id, {
+        title: "Ceci te pasó una conversación",
+        body: "Se alcanzó el límite de respuestas de la IA. Respóndele al paciente desde Conversaciones.",
+        url: "/panel/conversaciones",
+        tag: `pase-${conversationId}`,
+      });
     }
     if (!replies.length) await reply(handoffText("otra", lang));
     return { conversationId, replies, status: "pasada_a_doctor" };

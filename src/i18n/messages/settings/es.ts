@@ -303,6 +303,7 @@ const es = {
     choosePatientOrNew: "Elige un paciente o escribe nombre y celular",
     serviceNotFound: "Tipo de consulta no encontrado",
     slotTaken: "Ese horario ya está ocupado o bloqueado. Elige otra hora.",
+    overbookAsk: "Ya hay una cita a esa hora. ¿Quieres agendarla como sobrecupo?",
     patientNotFound: "Paciente no encontrado",
     appointmentCreated: "Cita agendada",
     fullName: "Escribe el nombre completo",

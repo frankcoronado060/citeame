@@ -303,6 +303,7 @@ const fr: typeof es = {
     choosePatientOrNew: "Choisissez un patient ou saisissez un nom et un portable",
     serviceNotFound: "Type de consultation introuvable",
     slotTaken: "Ce créneau est déjà pris ou bloqué. Choisissez une autre heure.",
+    overbookAsk: "Il y a déjà un rendez-vous à cette heure. L'enregistrer en surbooking ?",
     patientNotFound: "Patient introuvable",
     appointmentCreated: "Rendez-vous pris",
     fullName: "Saisissez le nom complet",

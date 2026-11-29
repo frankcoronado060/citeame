@@ -119,6 +119,8 @@ const fr: typeof es = {
     notesHint: "Administrative uniquement : n’écrivez pas de données cliniques.",
     scheduling: "Enregistrement…",
     submit: "Prendre le rendez-vous",
+    overbookConfirm: "Oui, enregistrer en surbooking",
+    overbookHint: "Les deux rendez-vous seront à la même heure. Les patients ne peuvent pas réserver en surbooking.",
   },
   patients: {
     title: "Patients",

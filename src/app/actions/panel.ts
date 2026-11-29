@@ -13,7 +13,7 @@ import { requireUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { can } from "@/lib/permissions";
 import { createSession } from "@/lib/session";
-import { hasConflict, isSlotClash } from "@/lib/availability";
+import { conflictReason, hasConflict, isSlotClash } from "@/lib/availability";
 import { RESERVED_SLUGS, normalizePhone, slugify } from "@/lib/format";
 import { type FormState, allValues, formValues, zodFieldErrors } from "@/lib/form";
 import { addDays, isValidDateStr, isValidTimeStr, timeToMinutes, zonedToUtc } from "@/lib/time";
@@ -87,9 +87,13 @@ export async function createAppointment(_prev: FormState, formData: FormData): P
 
   const startsAt = zonedToUtc(v.date, v.time, clinic.timezone);
   const endsAt = new Date(startsAt.getTime() + service.durationMin * 60_000);
-  if (await hasConflict(clinic.id, startsAt, endsAt)) {
-    return { error: a.slotTaken, values };
-  }
+  // Sobrecupo: si ya hay una cita a esa hora, el doctor puede confirmar que quiere agendar encima.
+  // Nunca sobre un día bloqueado, y nunca desde la página pública ni desde Ceci.
+  const wantsOverbook = formData.get("sobrecupo") === "1";
+  const clash = await conflictReason(clinic.id, startsAt, endsAt);
+  if (clash === "bloqueo") return { error: a.slotTaken, values };
+  if (clash === "cita" && !wantsOverbook) return { error: a.overbookAsk, values: { ...values, askOverbook: "1" } };
+  const overbooked = clash === "cita";
 
   let patientId = v.patientId;
   if (!patientId) {
@@ -131,13 +135,15 @@ export async function createAppointment(_prev: FormState, formData: FormData): P
         notes: v.notes ?? "",
         priceCop: service.priceCop,
         manageToken: newManageToken(),
+        overbooked,
       })
       .returning({ id: schema.appointments.id });
-    await audit({ clinicId: clinic.id, actor, action: "cita.crear", module: "panel", resource: { type: "cita", id: created.id }, detail: { startsAt, serviceId: service.id } });
+    await audit({ clinicId: clinic.id, actor, action: "cita.crear", module: "panel", resource: { type: "cita", id: created.id }, detail: { startsAt, serviceId: service.id, sobrecupo: overbooked } });
   } catch (err) {
     if (isSlotClash(err)) {
+      // Alguien tomó el espacio un instante antes: se ofrece el sobrecupo.
       await audit({ clinicId: clinic.id, actor, action: "cita.crear", module: "panel", ok: false, detail: { startsAt, motivoFallo: "ocupado" } });
-      return { error: a.slotTaken, values };
+      return { error: a.overbookAsk, values: { ...values, askOverbook: "1" } };
     }
     throw err;
   }

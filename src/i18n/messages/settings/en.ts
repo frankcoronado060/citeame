@@ -303,6 +303,7 @@ const en: typeof es = {
     choosePatientOrNew: "Choose a patient or enter a name and mobile number",
     serviceNotFound: "Visit type not found",
     slotTaken: "That time is already taken or blocked. Choose another time.",
+    overbookAsk: "There is already an appointment at that time. Book it as an overbooking?",
     patientNotFound: "Patient not found",
     appointmentCreated: "Appointment booked",
     fullName: "Enter the full name",

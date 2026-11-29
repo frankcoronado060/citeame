@@ -118,6 +118,8 @@ const es = {
     notesHint: "Solo administrativa: no escribas datos clínicos.",
     scheduling: "Agendando…",
     submit: "Agendar cita",
+    overbookConfirm: "Sí, agendar como sobrecupo",
+    overbookHint: "Las dos citas quedarán a la misma hora. Los pacientes no pueden reservar sobrecupos.",
   },
   patients: {
     title: "Pacientes",

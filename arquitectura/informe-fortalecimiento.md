@@ -1,6 +1,6 @@
 # Informe: fortalecimiento de Citéame (29 nov 2026)
 
-Rama: `fortalecimiento-base` (6 commits sobre `main` d806dde). **No se publicó ni se tocó producción**: no hubo migraciones en Supabase, despliegues, llamadas a Anthropic, Meta o Wompi, ni datos reales.
+Rama: `fortalecimiento-base` (sobre `main` d806dde). Incluye los 3 arreglos que pidió la sesión "Futuro de la startup": solo citas activas en la regla, sobrecupo del doctor, aviso al doctor al llegar al tope de IA y revisión de choques antes de migrar. **No se publicó ni se tocó producción**: no hubo migraciones en Supabase, despliegues, llamadas a Anthropic, Meta o Wompi, ni datos reales.
 
 ## 1. Estado inicial (verificado en el repositorio)
 
@@ -60,12 +60,15 @@ Rama: `fortalecimiento-base` (6 commits sobre `main` d806dde). **No se publicó 
 - `0016_registro_auditoria`: tabla `audit_events`, índices, RLS y disparadores que impiden modificarla, borrarla o vaciarla.
 - `0017_whatsapp_sin_duplicados`: índice único parcial en `messages.external_id`.
 - `0018_indices_crecimiento`: citas por paciente y eventos de IA por consultorio.
+- `0019_sobrecupo_y_choques_activos`: columna `sobrecupo`; la regla solo cuenta citas pendientes o confirmadas que no sean sobrecupo.
+
+`npm run db:produccion` se detiene antes de migrar si ya hay citas activas cruzadas, y las lista.
 
 Todas se aplicaron sin errores sobre la base local de prueba (8 citas existentes) y en cada prueba.
 
 ## 6. Pruebas ejecutadas
 
-- **Vitest:** 16 archivos, **121 pruebas, todas pasan** (eran 107; ninguna se quitó ni se desactivó).
+- **Vitest:** 17 archivos, **126 pruebas, todas pasan** (eran 107; ninguna se quitó ni se desactivó).
 - **Nuevas:**
   - citas dobles: choque, borde exacto, canceladas, otro consultorio;
   - concurrencia de WhatsApp: dos copias a la vez, reintento tardío, número desconocido, firma;

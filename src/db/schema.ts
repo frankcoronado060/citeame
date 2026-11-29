@@ -165,6 +165,8 @@ export const APPOINTMENT_STATUSES = [
   "cancelada",
 ] as const;
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
+/** Estados que ocupan el horario. Las canceladas, completadas y no asistidas no lo ocupan. */
+export const ACTIVE_APPOINTMENT_STATUSES = ["pendiente", "confirmada"] as const;
 
 export const DEPOSIT_STATUSES = ["no_aplica", "pendiente", "pagado", "reembolsado"] as const;
 
@@ -205,6 +207,8 @@ export const appointments = pgTable(
     manageToken: text("manage_token").unique(),
     // La cita llenó un espacio liberado con la lista de espera: suma a la "plata recuperada".
     recovered: boolean("recovered").notNull().default(false),
+    // Sobrecupo: el doctor agendó a propósito sobre otra cita. Solo desde el panel; no cuenta en la regla de choques.
+    overbooked: boolean("sobrecupo").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [index("appointments_clinic_start_idx").on(t.clinicId, t.startsAt), index("appointments_patient_start_idx").on(t.patientId, t.startsAt)],
