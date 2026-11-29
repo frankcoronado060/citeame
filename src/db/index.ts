@@ -44,6 +44,9 @@ async function createDb(): Promise<Db> {
     const client = postgres(process.env.DATABASE_URL, {
       prepare: false,
       max: Number(process.env.DB_POOL_MAX ?? 3),
+      // Una consulta a la vez por conexión: el transaction pooler de Supabase se cuelga si se mandan
+      // varias juntas por la misma conexión (pipelining). Las consultas en paralelo usan otras conexiones.
+      max_pipeline: 1,
       idle_timeout: 20,
       connect_timeout: 15,
     });
