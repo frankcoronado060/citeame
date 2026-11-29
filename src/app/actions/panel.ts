@@ -11,7 +11,7 @@ import { newManageToken } from "@/lib/tokens";
 import { APPOINTMENT_STATUSES, DATA_CONSENT_VERSION, REFERRALS } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { createSession } from "@/lib/session";
-import { hasConflict } from "@/lib/availability";
+import { hasConflict, isSlotClash } from "@/lib/availability";
 import { RESERVED_SLUGS, normalizePhone, slugify } from "@/lib/format";
 import { type FormState, allValues, formValues, zodFieldErrors } from "@/lib/form";
 import { addDays, isValidDateStr, isValidTimeStr, timeToMinutes, zonedToUtc } from "@/lib/time";
@@ -114,18 +114,23 @@ export async function createAppointment(_prev: FormState, formData: FormData): P
     if (!own) return { fieldErrors: { patientId: a.patientNotFound }, values };
   }
 
-  await db.insert(schema.appointments).values({
-    clinicId: clinic.id,
-    patientId,
-    serviceId: service.id,
-    startsAt,
-    endsAt,
-    status: "confirmada",
-    source: "panel",
-    notes: v.notes ?? "",
-    priceCop: service.priceCop,
-    manageToken: newManageToken(),
-  });
+  try {
+    await db.insert(schema.appointments).values({
+      clinicId: clinic.id,
+      patientId,
+      serviceId: service.id,
+      startsAt,
+      endsAt,
+      status: "confirmada",
+      source: "panel",
+      notes: v.notes ?? "",
+      priceCop: service.priceCop,
+      manageToken: newManageToken(),
+    });
+  } catch (err) {
+    if (isSlotClash(err)) return { error: a.slotTaken, values };
+    throw err;
+  }
   refresh();
   return { ok: true, message: a.appointmentCreated };
 }
@@ -136,10 +141,15 @@ export async function setAppointmentStatus(formData: FormData) {
   const status = String(formData.get("status") ?? "");
   if (!(APPOINTMENT_STATUSES as readonly string[]).includes(status)) return;
   const db = await getDb();
-  await db
-    .update(schema.appointments)
-    .set({ status: status as (typeof APPOINTMENT_STATUSES)[number] })
-    .where(and(eq(schema.appointments.id, id), eq(schema.appointments.clinicId, clinic.id)));
+  try {
+    await db
+      .update(schema.appointments)
+      .set({ status: status as (typeof APPOINTMENT_STATUSES)[number] })
+      .where(and(eq(schema.appointments.id, id), eq(schema.appointments.clinicId, clinic.id)));
+  } catch (err) {
+    // Reactivar una cita cancelada cuyo espacio ya tomó otra persona: queda cancelada.
+    if (!isSlotClash(err)) throw err;
+  }
   refresh();
 }
 
@@ -470,10 +480,15 @@ export async function moveAppointment(_prev: FormState, formData: FormData): Pro
   const endsAt = new Date(startsAt.getTime() + (appt.endsAt.getTime() - appt.startsAt.getTime()));
   // El doctor puede mover fuera del horario si quiere; solo se evita el choque con otra cita.
   if (await hasConflict(clinic.id, startsAt, endsAt, appt.id)) return { error: a.moveConflict, values };
-  await db
-    .update(schema.appointments)
-    .set({ startsAt, endsAt, status: appt.status === "cancelada" ? "confirmada" : appt.status })
-    .where(eq(schema.appointments.id, appt.id));
+  try {
+    await db
+      .update(schema.appointments)
+      .set({ startsAt, endsAt, status: appt.status === "cancelada" ? "confirmada" : appt.status })
+      .where(eq(schema.appointments.id, appt.id));
+  } catch (err) {
+    if (isSlotClash(err)) return { error: a.moveConflict, values };
+    throw err;
+  }
   refresh();
   return { ok: true, message: a.appointmentMoved };
 }
@@ -540,18 +555,23 @@ export async function scheduleFromWaitlist(_prev: FormState, formData: FormData)
   const startsAt = zonedToUtc(date, time, clinic.timezone);
   const endsAt = new Date(startsAt.getTime() + service.durationMin * 60_000);
   if (await hasConflict(clinic.id, startsAt, endsAt)) return { error: a.slotTakenShort, values };
-  await db.insert(schema.appointments).values({
-    clinicId: clinic.id,
-    patientId: entry.patientId,
-    serviceId: service.id,
-    startsAt,
-    endsAt,
-    status: "confirmada",
-    source: "panel",
-    priceCop: service.priceCop,
-    recovered: true,
-    manageToken: newManageToken(),
-  });
+  try {
+    await db.insert(schema.appointments).values({
+      clinicId: clinic.id,
+      patientId: entry.patientId,
+      serviceId: service.id,
+      startsAt,
+      endsAt,
+      status: "confirmada",
+      source: "panel",
+      priceCop: service.priceCop,
+      recovered: true,
+      manageToken: newManageToken(),
+    });
+  } catch (err) {
+    if (isSlotClash(err)) return { error: a.slotTakenShort, values };
+    throw err;
+  }
   await db.update(schema.waitlist).set({ status: "agendada" }).where(eq(schema.waitlist.id, entry.id));
   refresh();
   return { ok: true, message: a.scheduledFromWaitlist };

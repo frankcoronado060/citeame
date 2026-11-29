@@ -161,3 +161,15 @@ export async function nextOpenDates(
   }
   return result;
 }
+
+/**
+ * ¿El error vino de la regla de la base que impide dos citas a la misma hora
+ * (`appointments_sin_choques`)? Pasa cuando dos personas toman el mismo espacio al mismo tiempo.
+ */
+export function isSlotClash(err: unknown): boolean {
+  for (let e: unknown = err, i = 0; e && i < 5; e = (e as { cause?: unknown }).cause, i++) {
+    const code = (e as { code?: unknown }).code;
+    if (code === "23P01") return true;
+  }
+  return false;
+}

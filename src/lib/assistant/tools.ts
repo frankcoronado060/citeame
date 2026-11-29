@@ -4,7 +4,7 @@ import { and, asc, eq, gte, ne } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { manageUrl, newManageToken } from "@/lib/tokens";
 import type { Clinic, Patient, Service } from "@/db/schema";
-import { getAvailableSlots, isBookable } from "@/lib/availability";
+import { getAvailableSlots, isBookable, isSlotClash } from "@/lib/availability";
 import { formatCop } from "@/lib/format";
 import { addDays, formatLongDate, formatShortDate, formatTime12, isValidDateStr, isValidTimeStr, localDateStr, localTimeStr } from "@/lib/time";
 import { notifyClinic } from "@/lib/push";
@@ -190,20 +190,27 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext,
       }
       const check = await isBookable(ctx.clinic, input.fecha, input.hora, service.durationMin, undefined, ctx.now);
       if (!check.ok) return { content: json({ error: check.reason, instruccion: "Ese horario ya no está disponible. Busca otros con buscar_horarios." }), isError: true };
-      const [appt] = await db
-        .insert(schema.appointments)
-        .values({
-          clinicId: ctx.clinic.id,
-          patientId: patient.id,
-          serviceId: service.id,
-          startsAt: check.startsAt,
-          endsAt: check.endsAt,
-          status: "confirmada",
-          source: "whatsapp",
-          priceCop: service.priceCop,
-          manageToken: newManageToken(),
-        })
-        .returning({ id: schema.appointments.id, manageToken: schema.appointments.manageToken });
+      const taken = { content: json({ error: "OCUPADO", instruccion: "Ese horario ya no está disponible. Busca otros con buscar_horarios." }), isError: true };
+      let appt: { id: string; manageToken: string | null };
+      try {
+        [appt] = await db
+          .insert(schema.appointments)
+          .values({
+            clinicId: ctx.clinic.id,
+            patientId: patient.id,
+            serviceId: service.id,
+            startsAt: check.startsAt,
+            endsAt: check.endsAt,
+            status: "confirmada",
+            source: "whatsapp",
+            priceCop: service.priceCop,
+            manageToken: newManageToken(),
+          })
+          .returning({ id: schema.appointments.id, manageToken: schema.appointments.manageToken });
+      } catch (err) {
+        if (isSlotClash(err)) return taken;
+        throw err;
+      }
       await notifyClinic(ctx.clinic.id, {
         title: "Nueva cita por WhatsApp",
         body: `Ceci agendó: ${service.name}, ${formatShortDate(input.fecha!)} a las ${formatTime12(input.hora!)}`,
@@ -275,10 +282,15 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext,
       const duration = Math.round((appt.endsAt.getTime() - appt.startsAt.getTime()) / 60_000);
       const check = await isBookable(ctx.clinic, input.fecha, input.hora, duration, appt.id, ctx.now);
       if (!check.ok) return { content: json({ error: check.reason, instruccion: "Ese horario no está disponible. Busca otros con buscar_horarios." }), isError: true };
-      await db
-        .update(schema.appointments)
-        .set({ startsAt: check.startsAt, endsAt: check.endsAt, status: "confirmada" })
-        .where(eq(schema.appointments.id, appt.id));
+      try {
+        await db
+          .update(schema.appointments)
+          .set({ startsAt: check.startsAt, endsAt: check.endsAt, status: "confirmada" })
+          .where(eq(schema.appointments.id, appt.id));
+      } catch (err) {
+        if (isSlotClash(err)) return { content: json({ error: "OCUPADO", instruccion: "Ese horario no está disponible. Busca otros con buscar_horarios." }), isError: true };
+        throw err;
+      }
       return { content: json({ ok: true, nueva: `${formatLongDate(input.fecha)} a las ${formatTime12(input.hora)}` }) };
     }
 

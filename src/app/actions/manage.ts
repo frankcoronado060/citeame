@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/db";
 import { getMessages } from "@/i18n/server";
-import { getAvailableSlots, isBookable } from "@/lib/availability";
+import { getAvailableSlots, isBookable, isSlotClash } from "@/lib/availability";
 import { canSelfServe, loadByToken } from "@/lib/manage";
 import { isValidDateStr, isValidTimeStr } from "@/lib/time";
 
@@ -27,10 +27,15 @@ export async function rescheduleByToken(token: string, date: string, time: strin
   const check = await isBookable(row.clinic, date, time, duration, row.appointment.id);
   if (!check.ok) return { ok: false, error: e.slotUnavailable };
   const db = await getDb();
-  await db
-    .update(schema.appointments)
-    .set({ startsAt: check.startsAt, endsAt: check.endsAt, status: "confirmada" })
-    .where(and(eq(schema.appointments.id, row.appointment.id), eq(schema.appointments.manageToken, token)));
+  try {
+    await db
+      .update(schema.appointments)
+      .set({ startsAt: check.startsAt, endsAt: check.endsAt, status: "confirmada" })
+      .where(and(eq(schema.appointments.id, row.appointment.id), eq(schema.appointments.manageToken, token)));
+  } catch (err) {
+    if (isSlotClash(err)) return { ok: false, error: e.slotUnavailable };
+    throw err;
+  }
   revalidatePath(`/cita/${token}`);
   revalidatePath("/panel", "layout");
   return { ok: true };

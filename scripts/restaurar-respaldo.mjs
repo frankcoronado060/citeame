@@ -4,6 +4,7 @@
 import { readFile, rename, access, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
+import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 
 const file = process.argv[2];
 if (!file) {
@@ -24,7 +25,7 @@ try {
 }
 
 await mkdir(path.dirname(dataDir), { recursive: true });
-const db = new PGlite(dataDir, { loadDataDir: blob });
+const db = new PGlite(dataDir, { loadDataDir: blob, extensions: { btree_gist } });
 const { rows } = await db.query("select count(*)::int as n from clinics");
 console.log(`Respaldo restaurado: ${rows[0].n} consultorios. Ya puedes encender el servidor.`);
 await db.close();

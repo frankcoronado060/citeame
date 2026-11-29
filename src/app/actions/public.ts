@@ -11,7 +11,7 @@ import { DATA_CONSENT_VERSION, REFERRALS } from "@/db/schema";
 import { getMessages } from "@/i18n/server";
 import type { Messages } from "@/i18n/messages";
 import { isClinicActive } from "@/lib/access";
-import { getAvailableSlots, hasConflict } from "@/lib/availability";
+import { getAvailableSlots, hasConflict, isSlotClash } from "@/lib/availability";
 import { normalizePhone } from "@/lib/format";
 import { clientIp, takeRateLimit } from "@/lib/rate-limit";
 import { formatShortDate, formatTime12, isValidDateStr, isValidTimeStr, zonedToUtc } from "@/lib/time";
@@ -129,7 +129,8 @@ export async function bookAppointment(input: Record<string, string>): Promise<Bo
     dataConsentVersion: DATA_CONSENT_VERSION,
   };
   const manageToken = newManageToken();
-  const result = await db.transaction(async (tx) => {
+  const result = await db
+    .transaction(async (tx) => {
     const [existing] = await tx
       .select({ id: schema.patients.id })
       .from(schema.patients)
@@ -160,7 +161,12 @@ export async function bookAppointment(input: Record<string, string>): Promise<Bo
       manageToken,
     });
     return true;
-  });
+  })
+    .catch((err) => {
+      // Alguien tomó el mismo espacio un instante antes: la base lo impide.
+      if (isSlotClash(err)) return false;
+      throw err;
+    });
 
   if (!result) return { ok: false, error: e.slotTaken, slotTaken: true };
   after(() =>
