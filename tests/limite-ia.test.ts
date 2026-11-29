@@ -6,7 +6,7 @@ process.env.CITEAME_AI_DAILY_LIMIT = "3";
 process.env.ANTHROPIC_API_KEY = "llave-falsa-de-prueba";
 
 // Modelo simulado: nunca se llama a la API real.
-const create = vi.fn(async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: "Con gusto le ayudo." }] }));
+const create = vi.fn(async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: "Con gusto le ayudo." }], usage: { input_tokens: 5000, output_tokens: 400 } }));
 vi.mock("@anthropic-ai/sdk", () => ({
   default: class {
     beta = { messages: { create } };
@@ -15,6 +15,7 @@ vi.mock("@anthropic-ai/sdk", () => ({
 
 const { handleIncomingMessage } = await import("@/lib/assistant/engine");
 const { createClinic } = await import("./helpers");
+const { aiUsageForClinic } = await import("@/lib/assistant/usage");
 
 describe("topes de uso de la IA", () => {
   it("un mismo número no pasa del tope por hora y el consultorio no pasa del tope diario", async () => {
@@ -34,5 +35,12 @@ describe("topes de uso de la IA", () => {
     const overDay = await send("3003330003");
     expect(create).toHaveBeenCalledTimes(3);
     expect(overDay.status).toBe("pasada_a_doctor");
+
+    // Consumo real medido: 3 llamadas de 5.000 tokens de entrada y 400 de salida.
+    const usage = await aiUsageForClinic(clinic.id, new Date(Date.now() - 60_000));
+    expect(usage.calls).toBe(3);
+    expect(usage.tokensIn).toBe(15_000);
+    expect(usage.tokensOut).toBe(1_200);
+    expect(usage.costUsd).toBeCloseTo((15_000 * 0.1 + 1_200 * 0.5) / 1_000_000, 8);
   });
 });

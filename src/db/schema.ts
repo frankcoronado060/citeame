@@ -207,7 +207,7 @@ export const appointments = pgTable(
     recovered: boolean("recovered").notNull().default(false),
     createdAt: createdAt(),
   },
-  (t) => [index("appointments_clinic_start_idx").on(t.clinicId, t.startsAt)],
+  (t) => [index("appointments_clinic_start_idx").on(t.clinicId, t.startsAt), index("appointments_patient_start_idx").on(t.patientId, t.startsAt)],
 );
 
 /**
@@ -479,7 +479,7 @@ export const assistantEvents = pgTable(
     output: text("output").notNull().default(""),
     createdAt: createdAt(),
   },
-  (t) => [index("assistant_events_conversation_idx").on(t.conversationId, t.createdAt)],
+  (t) => [index("assistant_events_conversation_idx").on(t.conversationId, t.createdAt), index("assistant_events_clinic_kind_idx").on(t.clinicId, t.kind, t.createdAt)],
 );
 
 /**

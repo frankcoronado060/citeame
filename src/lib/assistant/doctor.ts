@@ -6,6 +6,7 @@ import type { Clinic } from "@/db/schema";
 import { formatMoney } from "@/lib/format";
 import { addDays, formatLongDate, formatTime12, isValidDateStr, isValidTimeStr, localDateStr, localTimeStr, zonedToUtc } from "@/lib/time";
 import { AI_MODEL as MODEL, SUPPORTS_FALLBACK } from "./model";
+import { recordUsage } from "./usage";
 
 /**
  * Ceci con el doctor (la misma asistente, que con él habla de tú). Solo responde a los números autorizados del consultorio
@@ -222,6 +223,7 @@ export async function handleDoctorMessage(clinic: Clinic, contact: Contact, conv
         output_config: { effort: "low" },
         ...(SUPPORTS_FALLBACK ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       });
+      await recordUsage(clinic.id, conversationId, MODEL, response.usage);
       if (response.stop_reason === "refusal") return ["No pude procesar eso. Revísalo desde el panel, por favor."];
       messages.push({ role: "assistant", content: response.content });
       finalText = response.content

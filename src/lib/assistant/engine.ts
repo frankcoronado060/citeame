@@ -18,6 +18,7 @@ import { detectLanguage } from "./language";
 import { isLocale, type Locale } from "@/i18n/config";
 import { notifyClinic } from "@/lib/push";
 import { takeRateLimit } from "@/lib/rate-limit";
+import { recordUsage } from "./usage";
 import { knownPatientBlock, missingClinicData, nameFromConversation } from "./prompt-facts";
 
 import { AI_MODEL as MODEL, SUPPORTS_FALLBACK } from "./model";
@@ -357,6 +358,7 @@ export async function handleIncomingMessage(params: { clinicId: string; phone: s
         output_config: { effort: "low" },
         ...(SUPPORTS_FALLBACK ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       });
+      await recordUsage(clinic.id, conversationId, MODEL, response.usage);
 
       if (response.stop_reason === "refusal") {
         await logEvent(clinic.id, conversationId, "modelo", "refusal", text, JSON.stringify(response.stop_details ?? null));

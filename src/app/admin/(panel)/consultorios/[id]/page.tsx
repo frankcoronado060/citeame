@@ -9,6 +9,7 @@ import { Badge, Card, CardHeader, Textarea } from "@/components/ui";
 import { accessState } from "@/lib/access";
 import { requireAdmin } from "@/lib/admin-auth";
 import { clinicForAdmin } from "@/lib/admin-queries";
+import { aiUsageForClinic } from "@/lib/assistant/usage";
 import { getMessages } from "@/i18n/server";
 import { formatCop, prettyPhone } from "@/lib/format";
 import { formatHourShort, formatShortDate, localDateStr } from "@/lib/time";
@@ -48,6 +49,7 @@ async function Detail({ params }: { params: PageProps<"/admin/consultorios/[id]"
   const data = await clinicForAdmin(id, now);
   if (!data) notFound();
   const { clinic } = data;
+  const aiUsage = await aiUsageForClinic(clinic.id, new Date(now.getTime() - 30 * 86_400_000));
   const tz = clinic.timezone;
   const state = accessState(clinic, now);
   const past = data.byStatus.reduce((s, r) => s + r.n, 0);
@@ -73,11 +75,12 @@ async function Detail({ params }: { params: PageProps<"/admin/consultorios/[id]"
         action={<AccessBadge state={state} labels={m.admin.access} />}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Kpi label={t.kpiPatients} value={data.totals.patients} hint={t.kpiPatientsHint(data.totals.consented)} />
         <Kpi label={t.kpiUpcoming} value={data.totals.upcoming} />
         <Kpi label={t.kpiNoShow} value={attended + noShow ? `${Math.round((noShow / (attended + noShow)) * 100)}%` : "—"} hint={t.kpiNoShowHint(past)} />
         <Kpi label={t.kpiAi} value={convTotal ? `${Math.round((aiResolved / convTotal) * 100)}%` : "—"} hint={t.kpiAiHint(convTotal)} />
+        <Kpi label={t.kpiAiCost} value={`US$${aiUsage.costUsd.toFixed(2)}`} hint={t.kpiAiCostHint(aiUsage.calls, Math.round((aiUsage.tokensIn + aiUsage.tokensOut) / 1000))} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
