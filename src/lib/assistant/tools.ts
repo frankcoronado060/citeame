@@ -5,6 +5,7 @@ import { getDb, schema } from "@/db";
 import { manageUrl, newManageToken } from "@/lib/tokens";
 import type { Clinic, Patient, Service } from "@/db/schema";
 import { getAvailableSlots, isBookable, isSlotClash } from "@/lib/availability";
+import { audit } from "@/lib/audit";
 import { formatCop } from "@/lib/format";
 import { addDays, formatLongDate, formatShortDate, formatTime12, isValidDateStr, isValidTimeStr, localDateStr, localTimeStr } from "@/lib/time";
 import { notifyClinic } from "@/lib/push";
@@ -211,6 +212,7 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext,
         if (isSlotClash(err)) return taken;
         throw err;
       }
+      await audit({ clinicId: ctx.clinic.id, actor: { type: "ceci" }, action: "cita.crear", module: "ceci", resource: { type: "cita", id: appt.id }, detail: { startsAt: check.startsAt, conversationId: ctx.conversationId } });
       await notifyClinic(ctx.clinic.id, {
         title: "Nueva cita por WhatsApp",
         body: `Ceci agendó: ${service.name}, ${formatShortDate(input.fecha!)} a las ${formatTime12(input.hora!)}`,
@@ -275,6 +277,7 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext,
 
       if (name === "cancelar_cita") {
         await db.update(schema.appointments).set({ status: "cancelada" }).where(eq(schema.appointments.id, appt.id));
+        await audit({ clinicId: ctx.clinic.id, actor: { type: "ceci" }, action: "cita.cancelar", module: "ceci", resource: { type: "cita", id: appt.id }, detail: { conversationId: ctx.conversationId } });
         return { content: json({ ok: true, cancelada: `${formatLongDate(localDateStr(appt.startsAt, tz))} a las ${formatTime12(localTimeStr(appt.startsAt, tz))}` }) };
       }
 
@@ -291,6 +294,7 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext,
         if (isSlotClash(err)) return { content: json({ error: "OCUPADO", instruccion: "Ese horario no está disponible. Busca otros con buscar_horarios." }), isError: true };
         throw err;
       }
+      await audit({ clinicId: ctx.clinic.id, actor: { type: "ceci" }, action: "cita.reprogramar", module: "ceci", resource: { type: "cita", id: appt.id }, detail: { antes: appt.startsAt, despues: check.startsAt, conversationId: ctx.conversationId } });
       return { content: json({ ok: true, nueva: `${formatLongDate(input.fecha)} a las ${formatTime12(input.hora)}` }) };
     }
 

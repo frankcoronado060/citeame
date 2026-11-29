@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/db";
 import { getMessages } from "@/i18n/server";
 import { getAvailableSlots, isBookable, isSlotClash } from "@/lib/availability";
+import { audit } from "@/lib/audit";
 import { canSelfServe, loadByToken } from "@/lib/manage";
 import { isValidDateStr, isValidTimeStr } from "@/lib/time";
 
@@ -36,6 +37,7 @@ export async function rescheduleByToken(token: string, date: string, time: strin
     if (isSlotClash(err)) return { ok: false, error: e.slotUnavailable };
     throw err;
   }
+  await audit({ clinicId: row.clinic.id, actor: { type: "paciente", id: row.appointment.patientId }, action: "cita.reprogramar", module: "link_paciente", resource: { type: "cita", id: row.appointment.id }, detail: { antes: row.appointment.startsAt, despues: check.startsAt } });
   revalidatePath(`/cita/${token}`);
   revalidatePath("/panel", "layout");
   return { ok: true };
@@ -51,6 +53,7 @@ export async function cancelByToken(token: string): Promise<ManageResult> {
     .update(schema.appointments)
     .set({ status: "cancelada" })
     .where(and(eq(schema.appointments.id, row.appointment.id), eq(schema.appointments.manageToken, token)));
+  await audit({ clinicId: row.clinic.id, actor: { type: "paciente", id: row.appointment.patientId }, action: "cita.cancelar", module: "link_paciente", resource: { type: "cita", id: row.appointment.id } });
   revalidatePath(`/cita/${token}`);
   revalidatePath("/panel", "layout");
   return { ok: true };
@@ -62,6 +65,7 @@ export async function confirmByToken(token: string): Promise<ManageResult> {
   if (!row || row.appointment.status !== "pendiente") return { ok: false, error: e.nothingToConfirm };
   const db = await getDb();
   await db.update(schema.appointments).set({ status: "confirmada" }).where(eq(schema.appointments.id, row.appointment.id));
+  await audit({ clinicId: row.clinic.id, actor: { type: "paciente", id: row.appointment.patientId }, action: "cita.confirmar", module: "link_paciente", resource: { type: "cita", id: row.appointment.id } });
   revalidatePath(`/cita/${token}`);
   revalidatePath("/panel", "layout");
   return { ok: true };

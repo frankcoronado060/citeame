@@ -3,6 +3,7 @@ import {
   customType,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -479,6 +480,29 @@ export const assistantEvents = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("assistant_events_conversation_idx").on(t.conversationId, t.createdAt)],
+);
+
+/**
+ * Registro de auditoría (solo se agregan filas; la base impide cambiarlas o borrarlas).
+ * Sin datos clínicos, contraseñas ni tokens: ids, acción, módulo y cambios de fecha/estado.
+ */
+export const AUDIT_ACTORS = ["usuario", "paciente", "ceci", "admin", "sistema"] as const;
+export const auditEvents = pgTable(
+  "audit_events",
+  {
+    id: id(),
+    clinicId: uuid("clinic_id"),
+    actorType: text("actor_type", { enum: AUDIT_ACTORS }).notNull(),
+    actorId: text("actor_id").notNull().default(""),
+    action: text("action").notNull(),
+    resourceType: text("resource_type").notNull().default(""),
+    resourceId: text("resource_id").notNull().default(""),
+    module: text("module").notNull(),
+    ok: boolean("ok").notNull().default(true),
+    detail: jsonb("detail").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt(),
+  },
+  (t) => [index("audit_events_clinic_idx").on(t.clinicId, t.createdAt), index("audit_events_resource_idx").on(t.resourceType, t.resourceId)],
 );
 
 export type Clinic = typeof clinics.$inferSelect;

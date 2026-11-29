@@ -12,6 +12,7 @@ import { getMessages } from "@/i18n/server";
 import type { Messages } from "@/i18n/messages";
 import { isClinicActive } from "@/lib/access";
 import { getAvailableSlots, hasConflict, isSlotClash } from "@/lib/availability";
+import { audit } from "@/lib/audit";
 import { normalizePhone } from "@/lib/format";
 import { clientIp, takeRateLimit } from "@/lib/rate-limit";
 import { formatShortDate, formatTime12, isValidDateStr, isValidTimeStr, zonedToUtc } from "@/lib/time";
@@ -149,26 +150,33 @@ export async function bookAppointment(input: Record<string, string>): Promise<Bo
           .returning({ id: schema.patients.id })
       )[0].id;
     }
-    await tx.insert(schema.appointments).values({
-      clinicId: clinic.id,
-      patientId,
-      serviceId: service.id,
-      startsAt,
-      endsAt,
-      status: "pendiente",
-      source: "pagina",
-      priceCop: service.priceCop,
-      manageToken,
-    });
-    return true;
+    const [created] = await tx
+      .insert(schema.appointments)
+      .values({
+        clinicId: clinic.id,
+        patientId,
+        serviceId: service.id,
+        startsAt,
+        endsAt,
+        status: "pendiente",
+        source: "pagina",
+        priceCop: service.priceCop,
+        manageToken,
+      })
+      .returning({ id: schema.appointments.id });
+    return { patientId, appointmentId: created.id };
   })
     .catch((err) => {
       // Alguien tomó el mismo espacio un instante antes: la base lo impide.
-      if (isSlotClash(err)) return false;
+      if (isSlotClash(err)) return null;
       throw err;
     });
 
-  if (!result) return { ok: false, error: e.slotTaken, slotTaken: true };
+  if (!result) {
+    await audit({ clinicId: clinic.id, actor: { type: "paciente" }, action: "cita.crear", module: "pagina", ok: false, detail: { startsAt, motivoFallo: "ocupado" } });
+    return { ok: false, error: e.slotTaken, slotTaken: true };
+  }
+  await audit({ clinicId: clinic.id, actor: { type: "paciente", id: result.patientId }, action: "cita.crear", module: "pagina", resource: { type: "cita", id: result.appointmentId }, detail: { startsAt, serviceId: service.id } });
   after(() =>
     notifyClinic(clinic.id, {
       title: "Nueva cita en línea",
