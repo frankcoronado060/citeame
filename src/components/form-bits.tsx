@@ -12,9 +12,14 @@ export function SubmitButton({
   variant,
   size,
   className,
+  name,
+  value,
 }: {
   children: React.ReactNode;
   pendingText?: string;
+  /** Para botones que mandan un dato extra al formulario (p. ej. sobrecupo=1). */
+  name?: string;
+  value?: string;
   variant?: "primary" | "secondary" | "coral" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
   className?: string;
@@ -22,7 +27,7 @@ export function SubmitButton({
   const { pending } = useFormStatus();
   const { m } = useMessages();
   return (
-    <Button type="submit" disabled={pending} variant={variant} size={size} className={className}>
+    <Button type="submit" name={name} value={value} disabled={pending} variant={variant} size={size} className={className}>
       {pending ? (pendingText ?? m.common.saving) : children}
     </Button>
   );

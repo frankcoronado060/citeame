@@ -65,7 +65,8 @@ async function createDb(): Promise<Db> {
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
   await mkdir(DATA_DIR, { recursive: true });
-  const client = new PGlite(path.join(DATA_DIR, "pglite"));
+  const { btree_gist } = await import("@electric-sql/pglite/contrib/btree_gist");
+  const client = new PGlite(path.join(DATA_DIR, "pglite"), { extensions: { btree_gist } });
   await client.waitReady; // el respaldo necesita la base ya abierta
   globalForDb.__citeamePglite = client;
 

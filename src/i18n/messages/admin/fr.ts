@@ -93,6 +93,8 @@ const fr: typeof es = {
     kpiNoShowHint: (n: number) => `${n} RDV passés`,
     kpiAi: "Conversations résolues par l'IA",
     kpiAiHint: (n: number) => `${n} conversations sur 30 j`,
+    kpiAiCost: "Coût IA (30 jours)",
+    kpiAiCostHint: (calls: number, kTokens: number) => `${calls} appels · ${kTokens} k jetons (estimation)`,
     sourceTitle: "D'où viennent les rendez-vous",
     sourceDesc: "30 derniers jours",
     referralTitle: "Comment ses patients le trouvent",

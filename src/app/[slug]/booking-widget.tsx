@@ -86,6 +86,9 @@ export function BookingWidget({
           {t.manageLink}
         </Link>
         <p className="mx-auto mt-2 max-w-xs text-xs text-muted">{t.saveLink}</p>
+        <a href={`/cita/${done.manageToken}/calendario`} className="mt-3 inline-block text-sm font-medium text-brand-600 hover:underline">
+          📅 {t.addToCalendar}
+        </a>
         {whatsapp && (
           <a
             href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(t.waMessage(clinicName, formatLongDate(done.date, locale), formatTime12(done.time, locale)))}`}

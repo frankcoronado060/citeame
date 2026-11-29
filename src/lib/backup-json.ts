@@ -35,6 +35,7 @@ export const TABLE_ORDER = [
   "push_subscriptions",
   "password_resets",
   "rate_events",
+  "audit_events",
 ] as const;
 
 /** Los bytes (fotos) se guardan como base64 para que quepan en JSON. */

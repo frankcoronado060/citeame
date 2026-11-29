@@ -10,8 +10,10 @@ import type { Messages } from "@/i18n/messages";
 import { newManageToken } from "@/lib/tokens";
 import { APPOINTMENT_STATUSES, DATA_CONSENT_VERSION, REFERRALS } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
+import { audit } from "@/lib/audit";
+import { can } from "@/lib/permissions";
 import { createSession } from "@/lib/session";
-import { hasConflict } from "@/lib/availability";
+import { conflictReason, hasConflict, isSlotClash } from "@/lib/availability";
 import { RESERVED_SLUGS, normalizePhone, slugify } from "@/lib/format";
 import { type FormState, allValues, formValues, zodFieldErrors } from "@/lib/form";
 import { addDays, isValidDateStr, isValidTimeStr, timeToMinutes, zonedToUtc } from "@/lib/time";
@@ -85,9 +87,13 @@ export async function createAppointment(_prev: FormState, formData: FormData): P
 
   const startsAt = zonedToUtc(v.date, v.time, clinic.timezone);
   const endsAt = new Date(startsAt.getTime() + service.durationMin * 60_000);
-  if (await hasConflict(clinic.id, startsAt, endsAt)) {
-    return { error: a.slotTaken, values };
-  }
+  // Sobrecupo: si ya hay una cita a esa hora, el doctor puede confirmar que quiere agendar encima.
+  // Nunca sobre un día bloqueado, y nunca desde la página pública ni desde Ceci.
+  const wantsOverbook = formData.get("sobrecupo") === "1";
+  const clash = await conflictReason(clinic.id, startsAt, endsAt);
+  if (clash === "bloqueo") return { error: a.slotTaken, values };
+  if (clash === "cita" && !wantsOverbook) return { error: a.overbookAsk, values: { ...values, askOverbook: "1" } };
+  const overbooked = clash === "cita";
 
   let patientId = v.patientId;
   if (!patientId) {
@@ -114,32 +120,58 @@ export async function createAppointment(_prev: FormState, formData: FormData): P
     if (!own) return { fieldErrors: { patientId: a.patientNotFound }, values };
   }
 
-  await db.insert(schema.appointments).values({
-    clinicId: clinic.id,
-    patientId,
-    serviceId: service.id,
-    startsAt,
-    endsAt,
-    status: "confirmada",
-    source: "panel",
-    notes: v.notes ?? "",
-    priceCop: service.priceCop,
-    manageToken: newManageToken(),
-  });
+  const actor = { type: "usuario" as const, id: user.id };
+  try {
+    const [created] = await db
+      .insert(schema.appointments)
+      .values({
+        clinicId: clinic.id,
+        patientId,
+        serviceId: service.id,
+        startsAt,
+        endsAt,
+        status: "confirmada",
+        source: "panel",
+        notes: v.notes ?? "",
+        priceCop: service.priceCop,
+        manageToken: newManageToken(),
+        overbooked,
+      })
+      .returning({ id: schema.appointments.id });
+    await audit({ clinicId: clinic.id, actor, action: "cita.crear", module: "panel", resource: { type: "cita", id: created.id }, detail: { startsAt, serviceId: service.id, sobrecupo: overbooked } });
+  } catch (err) {
+    if (isSlotClash(err)) {
+      // Alguien tomó el espacio un instante antes: se ofrece el sobrecupo.
+      await audit({ clinicId: clinic.id, actor, action: "cita.crear", module: "panel", ok: false, detail: { startsAt, motivoFallo: "ocupado" } });
+      return { error: a.overbookAsk, values: { ...values, askOverbook: "1" } };
+    }
+    throw err;
+  }
   refresh();
   return { ok: true, message: a.appointmentCreated };
 }
 
 export async function setAppointmentStatus(formData: FormData) {
-  const { clinic } = await requireUser();
+  const { clinic, user } = await requireUser();
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "");
   if (!(APPOINTMENT_STATUSES as readonly string[]).includes(status)) return;
   const db = await getDb();
-  await db
-    .update(schema.appointments)
-    .set({ status: status as (typeof APPOINTMENT_STATUSES)[number] })
-    .where(and(eq(schema.appointments.id, id), eq(schema.appointments.clinicId, clinic.id)));
+  const action = status === "cancelada" ? "cita.cancelar" : "cita.estado";
+  const base = { clinicId: clinic.id, actor: { type: "usuario" as const, id: user.id }, action, module: "panel" as const, resource: { type: "cita", id } };
+  try {
+    const changed = await db
+      .update(schema.appointments)
+      .set({ status: status as (typeof APPOINTMENT_STATUSES)[number] })
+      .where(and(eq(schema.appointments.id, id), eq(schema.appointments.clinicId, clinic.id)))
+      .returning({ id: schema.appointments.id });
+    // Un id de otro consultorio no cambia nada; también queda anotado.
+    await audit({ ...base, ok: changed.length > 0, detail: { status } });
+  } catch (err) {
+    // Reactivar una cita cancelada cuyo espacio ya tomó otra persona: queda cancelada.
+    if (!isSlotClash(err)) throw err;
+    await audit({ ...base, ok: false, detail: { status, motivoFallo: "ocupado" } });
+  }
   refresh();
 }
 
@@ -169,15 +201,19 @@ export async function createPatient(_prev: FormState, formData: FormData): Promi
     .where(and(eq(schema.patients.clinicId, clinic.id), eq(schema.patients.phone, phone)))
     .limit(1);
   if (dup) return { fieldErrors: { phone: a.duplicatePatient }, values };
-  await db.insert(schema.patients).values({
-    clinicId: clinic.id,
-    name: parsed.data.name,
-    phone,
-    email: parsed.data.email ?? "",
-    referral: parsed.data.referral ?? "otro",
-    notes: parsed.data.notes ?? "",
-    ...consentFields(parsed.data.consent, user.id),
-  });
+  const [createdPatient] = await db
+    .insert(schema.patients)
+    .values({
+      clinicId: clinic.id,
+      name: parsed.data.name,
+      phone,
+      email: parsed.data.email ?? "",
+      referral: parsed.data.referral ?? "otro",
+      notes: parsed.data.notes ?? "",
+      ...consentFields(parsed.data.consent, user.id),
+    })
+    .returning({ id: schema.patients.id });
+  await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "paciente.crear", module: "panel", resource: { type: "paciente", id: createdPatient.id }, detail: { autorizacion: parsed.data.consent } });
   refresh();
   return { ok: true, message: a.patientSaved };
 }
@@ -297,7 +333,7 @@ export async function updateAssistant(_prev: FormState, formData: FormData): Pro
 /* ───────────── Horarios ───────────── */
 
 export async function saveHours(_prev: FormState, formData: FormData): Promise<FormState> {
-  const { clinic } = await requireUser();
+  const { clinic, user } = await requireUser();
   const { a } = await actionMessages();
   const rows: { clinicId: string; weekday: number; start: string; end: string }[] = [];
   for (let d = 0; d < 7; d++) {
@@ -317,6 +353,7 @@ export async function saveHours(_prev: FormState, formData: FormData): Promise<F
     await tx.delete(schema.workingHours).where(eq(schema.workingHours.clinicId, clinic.id));
     if (rows.length) await tx.insert(schema.workingHours).values(rows);
   });
+  await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "horario.cambiar", module: "panel", resource: { type: "horario" }, detail: { bloques: rows.map((r) => `${r.weekday} ${r.start}-${r.end}`) } });
   refresh();
   return { ok: true, message: a.hoursSaved };
 }
@@ -397,7 +434,7 @@ const timeOffSchema = (a: A) =>
     .refine((v) => v.to >= v.from, { message: a.endDateAfter, path: ["to"] });
 
 export async function addTimeOff(_prev: FormState, formData: FormData): Promise<FormState> {
-  const { clinic } = await requireUser();
+  const { clinic, user } = await requireUser();
   const { a } = await actionMessages();
   const values = formValues(formData, ["from", "to", "reason"]);
   const parsed = timeOffSchema(a).safeParse(Object.fromEntries(formData));
@@ -409,15 +446,20 @@ export async function addTimeOff(_prev: FormState, formData: FormData): Promise<
     endsAt: zonedToUtc(addDays(parsed.data.to, 1), "00:00", clinic.timezone),
     reason: parsed.data.reason ?? "",
   });
+  await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "bloqueo.crear", module: "panel", resource: { type: "bloqueo" }, detail: { desde: parsed.data.from, hasta: parsed.data.to } });
   refresh();
   return { ok: true, message: a.timeOffAdded };
 }
 
 export async function deleteTimeOff(formData: FormData) {
-  const { clinic } = await requireUser();
+  const { clinic, user } = await requireUser();
   const id = String(formData.get("id") ?? "");
   const db = await getDb();
-  await db.delete(schema.timeOff).where(and(eq(schema.timeOff.id, id), eq(schema.timeOff.clinicId, clinic.id)));
+  const gone = await db
+    .delete(schema.timeOff)
+    .where(and(eq(schema.timeOff.id, id), eq(schema.timeOff.clinicId, clinic.id)))
+    .returning({ id: schema.timeOff.id });
+  await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "bloqueo.borrar", module: "panel", resource: { type: "bloqueo", id }, ok: gone.length > 0 });
   refresh();
 }
 
@@ -446,13 +488,14 @@ export async function changeMyPassword(_prev: FormState, formData: FormData): Pr
     .set({ passwordHash: await bcrypt.hash(parsed.data.next, 10), sessionVersion })
     .where(eq(schema.users.id, user.id));
   await createSession({ userId: user.id, clinicId: clinic.id, sv: sessionVersion });
+  await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "cuenta.cambiar_contrasena", module: "cuenta", resource: { type: "usuario", id: user.id } });
   return { ok: true, message: a.passwordChanged };
 }
 
 /* ───────────── Mover una cita ───────────── */
 
 export async function moveAppointment(_prev: FormState, formData: FormData): Promise<FormState> {
-  const { clinic } = await requireUser();
+  const { clinic, user } = await requireUser();
   const id = String(formData.get("id") ?? "");
   const date = String(formData.get("date") ?? "");
   const time = String(formData.get("time") ?? "");
@@ -470,10 +513,16 @@ export async function moveAppointment(_prev: FormState, formData: FormData): Pro
   const endsAt = new Date(startsAt.getTime() + (appt.endsAt.getTime() - appt.startsAt.getTime()));
   // El doctor puede mover fuera del horario si quiere; solo se evita el choque con otra cita.
   if (await hasConflict(clinic.id, startsAt, endsAt, appt.id)) return { error: a.moveConflict, values };
-  await db
-    .update(schema.appointments)
-    .set({ startsAt, endsAt, status: appt.status === "cancelada" ? "confirmada" : appt.status })
-    .where(eq(schema.appointments.id, appt.id));
+  try {
+    await db
+      .update(schema.appointments)
+      .set({ startsAt, endsAt, status: appt.status === "cancelada" ? "confirmada" : appt.status })
+      .where(eq(schema.appointments.id, appt.id));
+  } catch (err) {
+    if (isSlotClash(err)) return { error: a.moveConflict, values };
+    throw err;
+  }
+  await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "cita.reprogramar", module: "panel", resource: { type: "cita", id: appt.id }, detail: { antes: appt.startsAt, despues: startsAt } });
   refresh();
   return { ok: true, message: a.appointmentMoved };
 }
@@ -516,7 +565,7 @@ export async function addToWaitlist(_prev: FormState, formData: FormData): Promi
 
 /** Llena un espacio con alguien de la lista de espera: la cita cuenta como "plata recuperada". */
 export async function scheduleFromWaitlist(_prev: FormState, formData: FormData): Promise<FormState> {
-  const { clinic } = await requireUser();
+  const { clinic, user } = await requireUser();
   const id = String(formData.get("id") ?? "");
   const serviceId = String(formData.get("serviceId") ?? "");
   const date = String(formData.get("date") ?? "");
@@ -540,18 +589,24 @@ export async function scheduleFromWaitlist(_prev: FormState, formData: FormData)
   const startsAt = zonedToUtc(date, time, clinic.timezone);
   const endsAt = new Date(startsAt.getTime() + service.durationMin * 60_000);
   if (await hasConflict(clinic.id, startsAt, endsAt)) return { error: a.slotTakenShort, values };
-  await db.insert(schema.appointments).values({
-    clinicId: clinic.id,
-    patientId: entry.patientId,
-    serviceId: service.id,
-    startsAt,
-    endsAt,
-    status: "confirmada",
-    source: "panel",
-    priceCop: service.priceCop,
-    recovered: true,
-    manageToken: newManageToken(),
-  });
+  try {
+    const [created] = await db.insert(schema.appointments).values({
+      clinicId: clinic.id,
+      patientId: entry.patientId,
+      serviceId: service.id,
+      startsAt,
+      endsAt,
+      status: "confirmada",
+      source: "panel",
+      priceCop: service.priceCop,
+      recovered: true,
+      manageToken: newManageToken(),
+    }).returning({ id: schema.appointments.id });
+    await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "cita.crear", module: "panel", resource: { type: "cita", id: created.id }, detail: { startsAt, desde: "lista_espera" } });
+  } catch (err) {
+    if (isSlotClash(err)) return { error: a.slotTakenShort, values };
+    throw err;
+  }
   await db.update(schema.waitlist).set({ status: "agendada" }).where(eq(schema.waitlist.id, entry.id));
   refresh();
   return { ok: true, message: a.scheduledFromWaitlist };
@@ -581,7 +636,7 @@ const staffSchema = (a: A) =>
 export async function addStaff(_prev: FormState, formData: FormData): Promise<FormState> {
   const { user, clinic } = await requireUser();
   const { m, a } = await actionMessages();
-  if (user.role !== "owner") return { error: a.ownerOnlyTeam };
+  if (!can(user, "equipo.gestionar")) return { error: a.ownerOnlyTeam };
   if (clinic.plan === "pro") return { error: a.staffNeedsPlan(m.common.plans.consultorio.name) };
   const values = formValues(formData, ["name", "email"]);
   const parsed = staffSchema(a).safeParse(Object.fromEntries(formData));
@@ -596,6 +651,7 @@ export async function addStaff(_prev: FormState, formData: FormData): Promise<Fo
     passwordHash: await bcrypt.hash(parsed.data.password, 10),
     role: "staff",
   });
+  await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "permiso.agregar_equipo", module: "panel", resource: { type: "usuario" }, detail: { rol: "staff" } });
   refresh();
   return { ok: true, message: a.staffAdded(parsed.data.name) };
 }
@@ -603,13 +659,15 @@ export async function addStaff(_prev: FormState, formData: FormData): Promise<Fo
 /** Quita el acceso de un miembro del equipo. No borra citas ni pacientes. */
 export async function removeStaff(formData: FormData) {
   const { user, clinic } = await requireUser();
-  if (user.role !== "owner") return;
+  if (!can(user, "equipo.gestionar")) return;
   const id = String(formData.get("id") ?? "");
   if (id === user.id) return;
   const db = await getDb();
-  await db
+  const removed = await db
     .delete(schema.users)
-    .where(and(eq(schema.users.id, id), eq(schema.users.clinicId, clinic.id), eq(schema.users.role, "staff")));
+    .where(and(eq(schema.users.id, id), eq(schema.users.clinicId, clinic.id), eq(schema.users.role, "staff")))
+    .returning({ id: schema.users.id });
+  await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "permiso.quitar_equipo", module: "panel", resource: { type: "usuario", id }, ok: removed.length > 0 });
   refresh();
 }
 
@@ -625,7 +683,7 @@ const contactSchema = (a: A) =>
 export async function addContact(_prev: FormState, formData: FormData): Promise<FormState> {
   const { clinic, user } = await requireUser();
   const { a } = await actionMessages();
-  if (user.role !== "owner") return { error: a.ownerOnlyContacts };
+  if (!can(user, "numeros.gestionar")) return { error: a.ownerOnlyContacts };
   const values = formValues(formData, ["name", "phone", "role"]);
   const parsed = contactSchema(a).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error), values };
@@ -638,15 +696,20 @@ export async function addContact(_prev: FormState, formData: FormData): Promise<
     .limit(1);
   if (dup) return { fieldErrors: { phone: a.contactDuplicate }, values };
   await db.insert(schema.clinicContacts).values({ clinicId: clinic.id, name: parsed.data.name, phone, role: parsed.data.role });
+  await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "permiso.agregar_numero", module: "panel", resource: { type: "numero_autorizado" }, detail: { rol: parsed.data.role } });
   refresh();
   return { ok: true, message: a.contactAdded };
 }
 
 export async function removeContact(formData: FormData) {
   const { clinic, user } = await requireUser();
-  if (user.role !== "owner") return;
+  if (!can(user, "numeros.gestionar")) return;
   const id = String(formData.get("id") ?? "");
   const db = await getDb();
-  await db.delete(schema.clinicContacts).where(and(eq(schema.clinicContacts.id, id), eq(schema.clinicContacts.clinicId, clinic.id)));
+  const gone = await db
+    .delete(schema.clinicContacts)
+    .where(and(eq(schema.clinicContacts.id, id), eq(schema.clinicContacts.clinicId, clinic.id)))
+    .returning({ id: schema.clinicContacts.id });
+  await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "permiso.quitar_numero", module: "panel", resource: { type: "numero_autorizado", id }, ok: gone.length > 0 });
   refresh();
 }

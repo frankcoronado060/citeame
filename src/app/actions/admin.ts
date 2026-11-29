@@ -1,6 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
+import { audit } from "@/lib/audit";
 import bcrypt from "bcryptjs";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -39,6 +40,7 @@ export async function adminLogin(_prev: FormState, formData: FormData): Promise<
   const ok = admin ? await bcrypt.compare(password, admin.passwordHash) : false;
   if (!admin || !ok) {
     await recordFailure(key);
+    await audit({ clinicId: null, actor: { type: "admin", id: admin?.id }, action: "admin.ingresar", module: "admin", ok: false, detail: { motivoFallo: "credenciales" } });
     return { error: t.wrongCredentials, values };
   }
 
@@ -55,12 +57,14 @@ export async function adminLogin(_prev: FormState, formData: FormData): Promise<
     }
     if (!valid) {
       await recordFailure(key);
+      await audit({ clinicId: null, actor: { type: "admin", id: admin.id }, action: "admin.ingresar", module: "admin", ok: false, detail: { motivoFallo: "segundo_paso" } });
       return { fieldErrors: { code: t.wrongCode }, values: { ...values, needCode: "1" } };
     }
   }
 
   await clearFailures(key);
   await createAdminSession(admin.id, admin.sessionVersion);
+  await audit({ clinicId: null, actor: { type: "admin", id: admin.id }, action: "admin.ingresar", module: "admin" });
   redirect("/admin");
 }
 
@@ -134,6 +138,7 @@ export async function activateClinic(_prev: FormState, formData: FormData): Prom
     kind: wasActive ? "extendida" : "activada",
     detail: `Plan ${plan}, ${months} ${months === 1 ? "mes" : "meses"}${note ? `. ${note}` : ""}`,
   });
+  await audit({ clinicId, actor: { type: "admin", id: admin.id }, action: wasActive ? "admin.extender" : "admin.activar", module: "admin", resource: { type: "consultorio", id: clinicId }, detail: { plan, months } });
   refresh(clinicId);
   return { ok: true, message: wasActive ? t.planExtended : t.clinicActivated };
 }
@@ -144,6 +149,7 @@ export async function suspendClinic(formData: FormData) {
   const db = await getDb();
   await db.update(schema.clinics).set({ accessStatus: "suspendida" }).where(eq(schema.clinics.id, clinicId));
   await db.insert(schema.accessEvents).values({ clinicId, adminId: admin.id, kind: "suspendida", detail: "Suspendida por el administrador" });
+  await audit({ clinicId, actor: { type: "admin", id: admin.id }, action: "admin.suspender", module: "admin", resource: { type: "consultorio", id: clinicId } });
   refresh(clinicId);
 }
 
@@ -236,6 +242,7 @@ export async function resetOwnerPassword(_prev: TempPasswordState, formData: For
     .where(eq(schema.users.id, owner.id));
   await clearFailures(`doctor:${owner.email}`);
   await db.insert(schema.accessEvents).values({ clinicId, adminId: admin.id, kind: "contrasena", detail: "Contraseña temporal generada" });
+  await audit({ clinicId, actor: { type: "admin", id: admin.id }, action: "admin.restablecer_contrasena", module: "admin", resource: { type: "usuario", id: owner.id } });
   refresh(clinicId);
   return { ok: true, tempPassword, email: owner.email };
 }

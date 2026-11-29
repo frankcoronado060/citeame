@@ -119,6 +119,8 @@ const en: typeof es = {
     notesHint: "Administrative only: don't write clinical information.",
     scheduling: "Booking…",
     submit: "Book appointment",
+    overbookConfirm: "Yes, book as overbooking",
+    overbookHint: "Both appointments will be at the same time. Patients can't book overbookings.",
   },
   patients: {
     title: "Patients",

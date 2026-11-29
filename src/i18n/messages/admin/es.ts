@@ -92,6 +92,8 @@ const es = {
     kpiNoShowHint: (n: number) => `${n} citas pasadas`,
     kpiAi: "Chats resueltos por la IA",
     kpiAiHint: (n: number) => `${n} conversaciones en 30 d`,
+    kpiAiCost: "Costo de IA (30 días)",
+    kpiAiCostHint: (calls: number, kTokens: number) => `${calls} llamadas · ${kTokens} mil tokens (estimado)`,
     sourceTitle: "De dónde salen las citas",
     sourceDesc: "Últimos 30 días",
     referralTitle: "Cómo llegan sus pacientes",

@@ -3,6 +3,7 @@ import {
   customType,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -44,6 +45,10 @@ export const clinics = pgTable("clinics", {
   assistantEnabled: boolean("assistant_enabled").notNull().default(true),
   // Id del número en WhatsApp Cloud API (Meta). Con él el webhook sabe a qué consultorio llega cada mensaje.
   whatsappPhoneNumberId: text("whatsapp_phone_number_id").unique(),
+  // Link privado para ver la agenda en Google Calendar, iPhone u Outlook (solo lectura). Null = apagado.
+  calendarToken: text("calendar_token").unique(),
+  // Mostrar el nombre del paciente en ese calendario externo (por defecto no: son datos de salud).
+  calendarShowNames: boolean("calendar_show_names").notNull().default(false),
   // Acceso: la cuenta solo funciona si el administrador la activó (después del pago) y no se ha vencido.
   accessStatus: text("access_status", { enum: ACCESS_STATUSES }).notNull().default("pendiente"),
   plan: text("plan", { enum: PLANS }).notNull().default("pro"),
@@ -164,6 +169,8 @@ export const APPOINTMENT_STATUSES = [
   "cancelada",
 ] as const;
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
+/** Estados que ocupan el horario. Las canceladas, completadas y no asistidas no lo ocupan. */
+export const ACTIVE_APPOINTMENT_STATUSES = ["pendiente", "confirmada"] as const;
 
 export const DEPOSIT_STATUSES = ["no_aplica", "pendiente", "pagado", "reembolsado"] as const;
 
@@ -204,9 +211,11 @@ export const appointments = pgTable(
     manageToken: text("manage_token").unique(),
     // La cita llenó un espacio liberado con la lista de espera: suma a la "plata recuperada".
     recovered: boolean("recovered").notNull().default(false),
+    // Sobrecupo: el doctor agendó a propósito sobre otra cita. Solo desde el panel; no cuenta en la regla de choques.
+    overbooked: boolean("sobrecupo").notNull().default(false),
     createdAt: createdAt(),
   },
-  (t) => [index("appointments_clinic_start_idx").on(t.clinicId, t.startsAt)],
+  (t) => [index("appointments_clinic_start_idx").on(t.clinicId, t.startsAt), index("appointments_patient_start_idx").on(t.patientId, t.startsAt)],
 );
 
 /**
@@ -478,7 +487,30 @@ export const assistantEvents = pgTable(
     output: text("output").notNull().default(""),
     createdAt: createdAt(),
   },
-  (t) => [index("assistant_events_conversation_idx").on(t.conversationId, t.createdAt)],
+  (t) => [index("assistant_events_conversation_idx").on(t.conversationId, t.createdAt), index("assistant_events_clinic_kind_idx").on(t.clinicId, t.kind, t.createdAt)],
+);
+
+/**
+ * Registro de auditoría (solo se agregan filas; la base impide cambiarlas o borrarlas).
+ * Sin datos clínicos, contraseñas ni tokens: ids, acción, módulo y cambios de fecha/estado.
+ */
+export const AUDIT_ACTORS = ["usuario", "paciente", "ceci", "admin", "sistema"] as const;
+export const auditEvents = pgTable(
+  "audit_events",
+  {
+    id: id(),
+    clinicId: uuid("clinic_id"),
+    actorType: text("actor_type", { enum: AUDIT_ACTORS }).notNull(),
+    actorId: text("actor_id").notNull().default(""),
+    action: text("action").notNull(),
+    resourceType: text("resource_type").notNull().default(""),
+    resourceId: text("resource_id").notNull().default(""),
+    module: text("module").notNull(),
+    ok: boolean("ok").notNull().default(true),
+    detail: jsonb("detail").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt(),
+  },
+  (t) => [index("audit_events_clinic_idx").on(t.clinicId, t.createdAt), index("audit_events_resource_idx").on(t.resourceType, t.resourceId)],
 );
 
 export type Clinic = typeof clinics.$inferSelect;

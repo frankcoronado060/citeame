@@ -93,6 +93,8 @@ const en: typeof es = {
     kpiNoShowHint: (n: number) => `${n} past appointments`,
     kpiAi: "Chats resolved by AI",
     kpiAiHint: (n: number) => `${n} conversations in 30 d`,
+    kpiAiCost: "AI cost (30 days)",
+    kpiAiCostHint: (calls: number, kTokens: number) => `${calls} calls · ${kTokens}k tokens (estimate)`,
     sourceTitle: "Where appointments come from",
     sourceDesc: "Last 30 days",
     referralTitle: "How their patients find them",

@@ -17,6 +17,8 @@ import { detectUrgency } from "./urgency";
 import { detectLanguage } from "./language";
 import { isLocale, type Locale } from "@/i18n/config";
 import { notifyClinic } from "@/lib/push";
+import { takeRateLimit } from "@/lib/rate-limit";
+import { recordUsage } from "./usage";
 import { knownPatientBlock, missingClinicData, nameFromConversation } from "./prompt-facts";
 
 import { AI_MODEL as MODEL, SUPPORTS_FALLBACK } from "./model";
@@ -26,6 +28,19 @@ import { AI_MODEL as MODEL, SUPPORTS_FALLBACK } from "./model";
 const VALIDATION_ERRORS = new Set(["SERVICIO_NO_EXISTE", "FECHA_U_HORA_INVALIDA", "ENTRADA_INVALIDA"]);
 const MAX_TOOL_ROUNDS = 6;
 const HISTORY_LIMIT = 30;
+
+/**
+ * Topes de uso de la IA para que un número insistente (o un error) no dispare el costo.
+ * Por consultorio: respuestas con IA al día. Por número: respuestas por hora.
+ */
+const AI_DAILY_LIMIT = Number(process.env.CITEAME_AI_DAILY_LIMIT ?? 400);
+const AI_PHONE_HOURLY_LIMIT = Number(process.env.CITEAME_AI_PHONE_HOURLY_LIMIT ?? 30);
+
+async function withinAiLimits(clinicId: string, phone: string, now: Date) {
+  if (!(await takeRateLimit(`ia:numero:${clinicId}:${phone}`, AI_PHONE_HOURLY_LIMIT, 3_600_000, now))) return "numero";
+  if (!(await takeRateLimit(`ia:consultorio:${clinicId}`, AI_DAILY_LIMIT, 86_400_000, now))) return "consultorio";
+  return null;
+}
 
 export function assistantConfigured() {
   return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
@@ -229,6 +244,12 @@ export async function handleIncomingMessage(params: { clinicId: string; phone: s
     .where(and(eq(schema.clinicContacts.clinicId, clinic.id), eq(schema.clinicContacts.phone, phone), eq(schema.clinicContacts.active, true)))
     .limit(1);
   if (contact) {
+    const overDoctor = assistantConfigured() ? await withinAiLimits(clinic.id, phone, now) : null;
+    if (overDoctor) {
+      await logEvent(clinic.id, conversationId, "error", "limite_ia", text, overDoctor);
+      await reply(ct.error);
+      return { conversationId, replies, status: conversation.status };
+    }
     const answers = assistantConfigured()
       ? await handleDoctorMessage(clinic, contact, conversationId, text)
       : [ct.noAiKey];
@@ -285,6 +306,27 @@ export async function handleIncomingMessage(params: { clinicId: string; phone: s
     return { conversationId, replies, status: "pasada_a_doctor" };
   }
 
+  const over = await withinAiLimits(clinic.id, phone, now);
+  if (over) {
+    await logEvent(clinic.id, conversationId, "error", "limite_ia", text, over);
+    if (conversation.status === "ia") {
+      await db
+        .update(schema.conversations)
+        .set({ status: "pasada_a_doctor", handoffReason: "otra", handedOffAt: now })
+        .where(eq(schema.conversations.id, conversationId));
+      await saveMessage(conversationId, "sistema", "Pasada al doctor: se alcanzó el límite de respuestas de la IA.");
+      // Una sola vez por conversación: solo al pasar de "ia" a "pasada_a_doctor".
+      await notifyClinic(clinic.id, {
+        title: "Ceci te pasó una conversación",
+        body: "Se alcanzó el límite de respuestas de la IA. Respóndele al paciente desde Conversaciones.",
+        url: "/panel/conversaciones",
+        tag: `pase-${conversationId}`,
+      });
+    }
+    if (!replies.length) await reply(handoffText("otra", lang));
+    return { conversationId, replies, status: "pasada_a_doctor" };
+  }
+
   const [services, hours, faqs, history] = await Promise.all([
     db.select().from(schema.services).where(eq(schema.services.clinicId, clinic.id)),
     db.select().from(schema.workingHours).where(eq(schema.workingHours.clinicId, clinic.id)),
@@ -323,6 +365,7 @@ export async function handleIncomingMessage(params: { clinicId: string; phone: s
         output_config: { effort: "low" },
         ...(SUPPORTS_FALLBACK ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       });
+      await recordUsage(clinic.id, conversationId, MODEL, response.usage);
 
       if (response.stop_reason === "refusal") {
         await logEvent(clinic.id, conversationId, "modelo", "refusal", text, JSON.stringify(response.stop_details ?? null));

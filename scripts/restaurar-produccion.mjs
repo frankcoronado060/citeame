@@ -39,12 +39,16 @@ const order = Object.keys(data.tablas);
 const client = postgres(url, { prepare: false, max: 1, connect_timeout: 20 });
 try {
   await client.begin(async (tx) => {
-    await tx.unsafe(`truncate ${order.map((t) => `"${t}"`).join(", ")} restart identity cascade`);
+    // El registro de auditoría no se borra (la base lo impide): solo se agregan las filas que falten.
+    const wipe = order.filter((t) => t !== "audit_events");
+    await tx.unsafe(`truncate ${wipe.map((t) => `"${t}"`).join(", ")} restart identity cascade`);
     for (const name of order) {
       const rows = data.tablas[name].map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, decode(v)])));
       for (let i = 0; i < rows.length; i += 200) {
         const chunk = rows.slice(i, i + 200);
-        if (chunk.length) await tx`insert into ${tx(name)} ${tx(chunk)}`;
+        if (!chunk.length) continue;
+        if (name === "audit_events") await tx`insert into ${tx(name)} ${tx(chunk)} on conflict (id) do nothing`;
+        else await tx`insert into ${tx(name)} ${tx(chunk)}`;
       }
       console.log(`${name}: ${rows.length}`);
     }

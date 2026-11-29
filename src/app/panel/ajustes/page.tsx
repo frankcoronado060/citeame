@@ -14,6 +14,9 @@ import { MyPasswordForm } from "./account-forms";
 import { AddStaffForm } from "./team-form";
 import { PlanCard } from "./plan-card";
 import { PushSettings } from "./push-settings";
+import { CalendarSettings } from "./calendar-settings";
+import { can } from "@/lib/permissions";
+import { calendarFeedUrl } from "@/lib/tokens";
 import { getDb, schema } from "@/db";
 import { eq } from "drizzle-orm";
 import { AddContactForm, AddFaqForm, AddServiceForm, AssistantForm, ClinicForm, HoursForm, TimeOffForm } from "./settings-forms";
@@ -23,7 +26,7 @@ export async function generateMetadata() {
   return { title: m.settings.settings.title };
 }
 
-const SECTIONS = ["plan", "consultorio", "horario", "consultas", "bloqueos", "asistente", "preguntas", "equipo", "notificaciones", "cuenta"] as const;
+const SECTIONS = ["plan", "consultorio", "horario", "consultas", "bloqueos", "asistente", "preguntas", "equipo", "notificaciones", "calendario", "cuenta"] as const;
 
 async function Settings() {
   const { clinic, user } = await requireUser();
@@ -218,6 +221,15 @@ async function Settings() {
         ) : (
           <p className="px-5 py-4 text-sm text-muted">{t.notificationsNotConfigured}</p>
         )}
+      </Card>
+
+      <Card id="calendario" className="scroll-mt-6">
+        <CardHeader title={t.calendarTitle} description={t.calendarDescription} />
+        <CalendarSettings
+          canManage={can(user, "calendario.gestionar")}
+          initialUrl={can(user, "calendario.gestionar") && clinic.calendarToken ? calendarFeedUrl(clinic.calendarToken) : null}
+          initialShowNames={clinic.calendarShowNames}
+        />
       </Card>
 
       <Card id="cuenta" className="scroll-mt-6">
