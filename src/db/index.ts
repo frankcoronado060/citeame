@@ -48,6 +48,10 @@ async function createDb(): Promise<Db> {
       connect_timeout: 15,
     });
     const db = drizzle(client, { schema });
+    // Drizzle deja pasar las fechas sin convertir; en consultas escritas a mano (sql`... ${fecha}`)
+    // eso falla con postgres-js (con PGlite no). Se convierten a texto ISO, que Postgres entiende.
+    const toIso = (v: unknown) => (v instanceof Date ? v.toISOString() : v);
+    for (const type of [1184, 1114, 1082]) client.options.serializers[type] = toIso;
     // Las tablas se crean/actualizan a propósito con `npm run db:produccion` antes de publicar,
     // no en cada arranque (varias funciones a la vez podrían pisarse). Se puede forzar con MIGRATE_ON_START=1.
     if (process.env.MIGRATE_ON_START === "1") {
