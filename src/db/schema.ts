@@ -213,6 +213,8 @@ export const appointments = pgTable(
     recovered: boolean("recovered").notNull().default(false),
     // Sobrecupo: el doctor agendó a propósito sobre otra cita. Solo desde el panel; no cuenta en la regla de choques.
     overbooked: boolean("sobrecupo").notNull().default(false),
+    // Cuándo se envió el recordatorio automático (WhatsApp o correo). Vacío = todavía no.
+    reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index("appointments_clinic_start_idx").on(t.clinicId, t.startsAt), index("appointments_patient_start_idx").on(t.patientId, t.startsAt)],

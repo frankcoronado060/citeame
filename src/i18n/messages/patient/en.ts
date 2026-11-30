@@ -39,7 +39,7 @@ const en: typeof es = {
     doneTitle: "All set! Your appointment is booked",
     with: "with",
     at: "at",
-    doneWhatsapp: "We'll message you on WhatsApp to confirm and remind you of your appointment.",
+    doneWhatsapp: "We'll send you a WhatsApp reminder before your appointment.",
     manageLink: "View, reschedule or cancel my appointment",
     saveLink: "Save this link: you can use it to reschedule or cancel without calling.",
     addToCalendar: "Add to my calendar",

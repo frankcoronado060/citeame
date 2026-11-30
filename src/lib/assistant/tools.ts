@@ -6,6 +6,7 @@ import { manageUrl, newManageToken } from "@/lib/tokens";
 import type { Clinic, Patient, Service } from "@/db/schema";
 import { getAvailableSlots, isBookable, isSlotClash } from "@/lib/availability";
 import { audit } from "@/lib/audit";
+import { slotFreed } from "@/lib/waitlist-notify";
 import { formatCop } from "@/lib/format";
 import { addDays, formatLongDate, formatShortDate, formatTime12, isValidDateStr, isValidTimeStr, localDateStr, localTimeStr } from "@/lib/time";
 import { notifyClinic } from "@/lib/push";
@@ -278,6 +279,7 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext,
       if (name === "cancelar_cita") {
         await db.update(schema.appointments).set({ status: "cancelada" }).where(eq(schema.appointments.id, appt.id));
         await audit({ clinicId: ctx.clinic.id, actor: { type: "ceci" }, action: "cita.cancelar", module: "ceci", resource: { type: "cita", id: appt.id }, detail: { conversationId: ctx.conversationId } });
+        await slotFreed(ctx.clinic, appt, ctx.now);
         return { content: json({ ok: true, cancelada: `${formatLongDate(localDateStr(appt.startsAt, tz))} a las ${formatTime12(localTimeStr(appt.startsAt, tz))}` }) };
       }
 
@@ -295,6 +297,7 @@ export async function runTool(name: string, rawInput: unknown, ctx: ToolContext,
         throw err;
       }
       await audit({ clinicId: ctx.clinic.id, actor: { type: "ceci" }, action: "cita.reprogramar", module: "ceci", resource: { type: "cita", id: appt.id }, detail: { antes: appt.startsAt, despues: check.startsAt, conversationId: ctx.conversationId } });
+      await slotFreed(ctx.clinic, appt, ctx.now);
       return { content: json({ ok: true, nueva: `${formatLongDate(input.fecha)} a las ${formatTime12(input.hora)}` }) };
     }
 

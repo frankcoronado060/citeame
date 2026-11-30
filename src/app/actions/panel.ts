@@ -11,6 +11,7 @@ import { newManageToken } from "@/lib/tokens";
 import { APPOINTMENT_STATUSES, DATA_CONSENT_VERSION, REFERRALS } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
+import { slotFreed } from "@/lib/waitlist-notify";
 import { can } from "@/lib/permissions";
 import { createSession } from "@/lib/session";
 import { conflictReason, hasConflict, isSlotClash } from "@/lib/availability";
@@ -164,9 +165,10 @@ export async function setAppointmentStatus(formData: FormData) {
       .update(schema.appointments)
       .set({ status: status as (typeof APPOINTMENT_STATUSES)[number] })
       .where(and(eq(schema.appointments.id, id), eq(schema.appointments.clinicId, clinic.id)))
-      .returning({ id: schema.appointments.id });
+      .returning({ id: schema.appointments.id, startsAt: schema.appointments.startsAt, endsAt: schema.appointments.endsAt, serviceId: schema.appointments.serviceId });
     // Un id de otro consultorio no cambia nada; también queda anotado.
     await audit({ ...base, ok: changed.length > 0, detail: { status } });
+    if (status === "cancelada" && changed[0]) await slotFreed(clinic, changed[0]);
   } catch (err) {
     // Reactivar una cita cancelada cuyo espacio ya tomó otra persona: queda cancelada.
     if (!isSlotClash(err)) throw err;
@@ -523,6 +525,7 @@ export async function moveAppointment(_prev: FormState, formData: FormData): Pro
     throw err;
   }
   await audit({ clinicId: clinic.id, actor: { type: "usuario", id: user.id }, action: "cita.reprogramar", module: "panel", resource: { type: "cita", id: appt.id }, detail: { antes: appt.startsAt, despues: startsAt } });
+  if (appt.status !== "cancelada") await slotFreed(clinic, appt);
   refresh();
   return { ok: true, message: a.appointmentMoved };
 }

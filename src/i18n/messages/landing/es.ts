@@ -24,7 +24,7 @@ const es = {
     problemBody: "Citéame resuelve lo básico muy bien —agenda, recordatorios y tu link— y le suma una asistente que trabaja cuando tú estás atendiendo o descansando.",
     features: [
       { title: "Tu link para agendar", body: "citeame.co/tu-nombre. Ponlo en Instagram, en Google y en WhatsApp. El paciente elige día y hora en menos de un minuto, sin crear cuenta." },
-      { title: "Recordatorios que sí llegan", body: "Mensajes por WhatsApp un día antes y dos horas antes, con botones para confirmar o cambiar la cita. Menos sillas vacías." },
+      { title: "Recordatorios que sí llegan", body: "Un mensaje por WhatsApp antes de cada cita, con el link para confirmar, cambiar o cancelar. Si alguien cancela, avisamos a tu lista de espera. Menos sillas vacías." },
       { title: "Una recepcionista con IA", body: "Responde tu WhatsApp a cualquier hora: agenda, reprograma y contesta precios, dirección y horarios. Nunca da consejos médicos." },
       { title: "Tu día en una pantalla", body: "Quién viene hoy, quién confirmó, quién faltó y de dónde llegan tus pacientes nuevos." },
     ],

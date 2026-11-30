@@ -25,7 +25,7 @@ const en: typeof es = {
     problemBody: "Citéame does the basics really well —scheduling, reminders and your link— and adds an assistant that works while you're seeing patients or resting.",
     features: [
       { title: "Your booking link", body: "citeame.co/your-name. Put it on Instagram, Google and WhatsApp. Patients pick a day and time in under a minute, no account needed." },
-      { title: "Reminders that actually arrive", body: "WhatsApp messages a day before and two hours before, with buttons to confirm or reschedule. Fewer empty chairs." },
+      { title: "Reminders that actually arrive", body: "A WhatsApp message before every appointment, with a link to confirm, reschedule or cancel. If someone cancels, we let your waitlist know. Fewer empty chairs." },
       { title: "An AI receptionist", body: "Answers your WhatsApp at any hour: books, reschedules and answers prices, address and hours. Never gives medical advice." },
       { title: "Your day on one screen", body: "Who's coming today, who confirmed, who didn't show up and where your new patients come from." },
     ],

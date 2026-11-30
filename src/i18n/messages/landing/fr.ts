@@ -25,7 +25,7 @@ const fr: typeof es = {
     problemBody: "Citéame fait très bien l'essentiel —agenda, rappels et votre lien— et y ajoute une assistante qui travaille pendant que vous consultez ou vous reposez.",
     features: [
       { title: "Votre lien de réservation", body: "citeame.co/votre-nom. Mettez-le sur Instagram, Google et WhatsApp. Le patient choisit le jour et l'heure en moins d'une minute, sans créer de compte." },
-      { title: "Des rappels qui arrivent vraiment", body: "Des messages WhatsApp la veille et deux heures avant, avec des boutons pour confirmer ou déplacer le rendez-vous. Moins de places vides." },
+      { title: "Des rappels qui arrivent vraiment", body: "Un message WhatsApp avant chaque rendez-vous, avec un lien pour confirmer, déplacer ou annuler. Si quelqu'un annule, nous prévenons votre liste d'attente. Moins de places vides." },
       { title: "Une réceptionniste IA", body: "Elle répond à votre WhatsApp à toute heure : réserve, déplace et répond sur les tarifs, l'adresse et les horaires. Elle ne donne jamais de conseil médical." },
       { title: "Votre journée sur un écran", body: "Qui vient aujourd'hui, qui a confirmé, qui n'est pas venu et d'où arrivent vos nouveaux patients." },
     ],

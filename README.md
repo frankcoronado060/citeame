@@ -93,6 +93,22 @@ Cada consultorio necesita su `whatsapp_phone_number_id` en la tabla `clinics` pa
 - **Primeros pasos:** el Hoy del doctor nuevo muestra una lista (foto, dirección, precios, horario, preguntas frecuentes, notificaciones, probar a Ceci, primera cita en línea) que desaparece al completarla.
 - **Contra reservas falsas:** máximo 6 reservas por hora desde una misma conexión, máximo 3 citas próximas por celular en un consultorio, y un campo trampa invisible para robots.
 
+## Recordatorios, lista de espera y alertas
+
+- **Recordatorio antes de cada cita:** una tarea diaria (Vercel Cron, 8:00 a. m. de Colombia, `/api/cron/recordatorios`) manda un mensaje a las citas de las próximas 26 horas, una sola vez, solo a pacientes que autorizaron sus datos. Primero por WhatsApp; si no se puede, por correo si el paciente dejó correo.
+- **Lista de espera automática:** cuando se cancela o se mueve una cita (desde el panel, el link del paciente o Ceci), al doctor le llega una notificación con cuántas personas esperan esa hora, y a los 3 primeros que la quieren les llega un WhatsApp con el link para reservarla (la primera persona que reserve se la queda).
+- **Registro de cambios:** `/panel/registro` (Ajustes → Cuenta), solo para propietario, administrador o auditor.
+- **Alertas de errores:** cada error del servidor queda en los logs de Vercel y, si hay correo configurado, llega a `ALERT_EMAIL` (máximo uno cada 15 minutos, sin datos de pacientes).
+
+**Para encenderlo (Frank):**
+1. En Vercel → Settings → Environment Variables: `CRON_SECRET` (una clave larga cualquiera, mínimo 16 caracteres). Sin ella la tarea no corre.
+2. En Meta (WhatsApp Manager → Plantillas), crear dos plantillas de categoría **Utilidad** en español y poner sus nombres en `WHATSAPP_TEMPLATE_RECORDATORIO` y `WHATSAPP_TEMPLATE_ESPERA` (idioma en `WHATSAPP_TEMPLATE_IDIOMA`, por defecto `es`):
+   - Recordatorio: `Hola {{1}}, te recordamos tu cita con {{2}} el {{3}}. Si necesitas cambiarla o cancelarla, entra aquí: {{4}}`
+   - Hora liberada: `Hola {{1}}, se liberó una hora con {{2}} el {{3}}. Si la quieres, resérvala aquí antes de que alguien más la tome: {{4}}`
+3. Para las alertas por correo: `ALERT_EMAIL` con tu correo (necesita Resend configurado).
+
+Mientras WhatsApp no esté conectado, la pantalla final de la reserva no promete el recordatorio. En el plan Hobby de Vercel la tarea corre una vez al día; con Pro se puede pasar a cada hora para mandar también un aviso dos horas antes.
+
 ## Publicar (Supabase + Vercel)
 1. **Base de datos (Supabase, región us-west-2):** la dirección "Transaction pooler" (puerto 6543) va en `.env.local` como `DATABASE_URL_PRODUCCION`. La Data API está apagada y todas las tablas tienen RLS (la app entra como dueña de las tablas).
 2. **Tablas:** `npm run db:produccion` crea o actualiza las tablas en Supabase. Correrlo antes de publicar cada versión que traiga migraciones nuevas (carpeta `drizzle/`).

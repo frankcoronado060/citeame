@@ -40,7 +40,7 @@ const es = {
     doneTitle: "¡Listo! Tu cita quedó agendada",
     with: "con",
     at: "a las",
-    doneWhatsapp: "Te escribiremos por WhatsApp para confirmar y recordarte la cita.",
+    doneWhatsapp: "Te enviaremos un recordatorio por WhatsApp antes de la cita.",
     manageLink: "Ver, cambiar o cancelar mi cita",
     saveLink: "Guarda este link: con él puedes cambiar o cancelar sin llamar.",
     addToCalendar: "Agregar a mi calendario",

@@ -12,6 +12,7 @@ import { clinicBySlug, clinicFaqs, clinicGallery, clinicHours, clinicProcedures,
 import { Showcase } from "./showcase";
 import { addDays, formatHourShort, localDateStr } from "@/lib/time";
 import { BookingWidget } from "./booking-widget";
+import { whatsappRemindersOn } from "@/lib/reminders";
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   await connection();
@@ -200,6 +201,7 @@ async function DoctorPage({ params }: { params: PageProps<"/[slug]">["params"] }
                 doctorName={clinic.doctorName}
                 clinicName={clinic.name}
                 whatsapp={clinic.whatsapp}
+                remindersOn={whatsappRemindersOn(clinic)}
               />
             ) : (
               <p className="px-5 py-8 text-center text-sm text-muted">

@@ -234,6 +234,13 @@ async function Settings() {
 
       <Card id="cuenta" className="scroll-mt-6">
         <CardHeader title={t.accountTitle} description={t.accountDescription} />
+        {can(user, "auditoria.ver") && (
+          <div className="border-b border-line px-5 py-3 text-sm">
+            <Link href="/panel/registro" className="font-medium text-brand-600 hover:underline">
+              {msg.panel.auditLog.settingsLink}
+            </Link>
+          </div>
+        )}
         <div className="grid gap-6 px-5 py-4 md:grid-cols-2">
           <div>
             <p className="text-sm font-medium">{t.downloadTitle}</p>

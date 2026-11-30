@@ -21,6 +21,7 @@ export function BookingWidget({
   doctorName,
   clinicName,
   whatsapp,
+  remindersOn = false,
 }: {
   slug: string;
   services: Service[];
@@ -30,6 +31,8 @@ export function BookingWidget({
   doctorName: string;
   clinicName: string;
   whatsapp: string;
+  /** Solo se promete el recordatorio por WhatsApp cuando de verdad se va a enviar. */
+  remindersOn?: boolean;
 }) {
   const { m, locale } = useMessages();
   const t = m.patient.booking;
@@ -78,7 +81,7 @@ export function BookingWidget({
           <span className="font-medium text-ink">{formatLongDate(done.date, locale)}</span> {t.at}{" "}
           <span className="font-medium text-ink">{formatTime12(done.time, locale)}</span>
         </p>
-        <p className="mx-auto mt-4 max-w-xs text-sm text-muted">{t.doneWhatsapp}</p>
+        {remindersOn && <p className="mx-auto mt-4 max-w-xs text-sm text-muted">{t.doneWhatsapp}</p>}
         <Link
           href={`/cita/${done.manageToken}`}
           className="mt-5 inline-flex h-10 items-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700"

@@ -39,7 +39,7 @@ const fr: typeof es = {
     doneTitle: "C'est fait ! Votre rendez-vous est réservé",
     with: "avec",
     at: "à",
-    doneWhatsapp: "Nous vous écrirons sur WhatsApp pour confirmer et vous rappeler votre rendez-vous.",
+    doneWhatsapp: "Nous vous enverrons un rappel sur WhatsApp avant votre rendez-vous.",
     manageLink: "Voir, modifier ou annuler mon rendez-vous",
     saveLink: "Gardez ce lien : il vous permet de modifier ou d'annuler sans appeler.",
     addToCalendar: "Ajouter à mon calendrier",

@@ -5,7 +5,7 @@ import type { AUDIT_ACTORS } from "@/db/schema";
 export type AuditActor = { type: (typeof AUDIT_ACTORS)[number]; id?: string | null };
 
 /** Módulo desde donde se hizo la acción. */
-export type AuditModule = "panel" | "pagina" | "link_paciente" | "ceci" | "admin" | "wompi" | "cuenta";
+export type AuditModule = "panel" | "pagina" | "link_paciente" | "ceci" | "admin" | "wompi" | "cuenta" | "automatico";
 
 export type AuditEntry = {
   clinicId: string | null;

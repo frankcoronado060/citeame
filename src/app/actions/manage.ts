@@ -6,6 +6,7 @@ import { getDb, schema } from "@/db";
 import { getMessages } from "@/i18n/server";
 import { getAvailableSlots, isBookable, isSlotClash } from "@/lib/availability";
 import { audit } from "@/lib/audit";
+import { slotFreed } from "@/lib/waitlist-notify";
 import { canSelfServe, loadByToken } from "@/lib/manage";
 import { isValidDateStr, isValidTimeStr } from "@/lib/time";
 
@@ -38,6 +39,7 @@ export async function rescheduleByToken(token: string, date: string, time: strin
     throw err;
   }
   await audit({ clinicId: row.clinic.id, actor: { type: "paciente", id: row.appointment.patientId }, action: "cita.reprogramar", module: "link_paciente", resource: { type: "cita", id: row.appointment.id }, detail: { antes: row.appointment.startsAt, despues: check.startsAt } });
+  await slotFreed(row.clinic, row.appointment);
   revalidatePath(`/cita/${token}`);
   revalidatePath("/panel", "layout");
   return { ok: true };
@@ -54,6 +56,7 @@ export async function cancelByToken(token: string): Promise<ManageResult> {
     .set({ status: "cancelada" })
     .where(and(eq(schema.appointments.id, row.appointment.id), eq(schema.appointments.manageToken, token)));
   await audit({ clinicId: row.clinic.id, actor: { type: "paciente", id: row.appointment.patientId }, action: "cita.cancelar", module: "link_paciente", resource: { type: "cita", id: row.appointment.id } });
+  await slotFreed(row.clinic, row.appointment);
   revalidatePath(`/cita/${token}`);
   revalidatePath("/panel", "layout");
   return { ok: true };
