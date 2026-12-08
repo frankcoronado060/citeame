@@ -31,7 +31,7 @@ No hace falta instalar Postgres: en local se usa PGlite.
    ```bash
    npm test
    npm run lint
-   npx tsc --noEmit
+   npx next typegen && npx tsc --noEmit
    ```
 6. Explica en el pull request qué cambia y por qué.
 

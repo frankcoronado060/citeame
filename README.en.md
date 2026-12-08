@@ -74,7 +74,7 @@ All of them are listed in [`.env.example`](.env.example) with a short explanatio
 ```bash
 npm test          # Vitest: each file runs against its own in-memory PGlite database
 npm run lint
-npx tsc --noEmit
+npx next typegen && npx tsc --noEmit
 ```
 
 Tests don't call external services: the Anthropic SDK and outgoing messages are mocked.
