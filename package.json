@@ -18,22 +18,22 @@
     "dev:supabase": "node scripts/dev-supabase.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
+    "@anthropic-ai/sdk": "^1.17.0",
     "@electric-sql/pglite": "^0.6.1",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
-    "jose": "^6.2.18",
-    "next": "16.4.6",
-    "postgres": "^4.1.1",
+    "jose": "^6.3.0",
+    "next": "16.5.0",
+    "postgres": "^4.2.0",
     "qrcode": "^1.5.4",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "server-only": "^0.0.1",
     "web-push": "^3.6.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "^24.19.4",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
@@ -41,8 +41,8 @@
     "@types/web-push": "^3.6.4",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "16.4.6",
-    "tailwindcss": "4.3.3",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.5",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }
