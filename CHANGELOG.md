@@ -8,6 +8,10 @@ Los cambios importantes de Citéame. El formato sigue [Keep a Changelog](https:/
 - Plantillas para reportar errores y proponer mejoras, plantilla de pull request y código de conducta.
 - Entorno listo para GitHub Codespaces (`.devcontainer/`).
 
+### Cambiado
+- Dependencias al día: Next.js 16.5.0, React 19.3.1, SDK de Anthropic 1.17.0, Tailwind 4.3.5, jose 6.3.0 y postgres 4.2.0.
+- Dependabot ya no propone versiones mayores de TypeScript, ESLint y @types/node que hoy no son compatibles con Next.
+
 ## 2026-12-08: código abierto
 
 ### Agregado

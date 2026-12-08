@@ -8,6 +8,17 @@ updates:
     groups:
       menores:
         update-types: ["minor", "patch"]
+    ignore:
+      # Saltos de versión mayor que hoy no son compatibles (revisado el 2026-12-08):
+      # TypeScript 7 rompe typescript-eslint y eslint-config-next; ESLint 10 no está
+      # soportado por eslint-config-next 16. @types/node sigue la versión de Node en
+      # que corre la app (24). Quitar cada línea cuando Next lo soporte.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
