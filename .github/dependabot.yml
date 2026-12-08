@@ -19,6 +19,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # web-push 4 cambió sus exportaciones y src/lib/push.ts no compila con ella.
+      # Migrar a mano y probar notificaciones reales antes de quitar esta línea.
+      - dependency-name: "web-push"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

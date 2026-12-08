@@ -10,7 +10,7 @@ Los cambios importantes de Citéame. El formato sigue [Keep a Changelog](https:/
 
 ### Cambiado
 - Dependencias al día: Next.js 16.5.0, React 19.3.1, SDK de Anthropic 1.17.0, Tailwind 4.3.5, jose 6.3.0 y postgres 4.2.0.
-- Dependabot ya no propone versiones mayores de TypeScript, ESLint y @types/node que hoy no son compatibles con Next.
+- Dependabot ya no propone versiones mayores de TypeScript, ESLint, @types/node y web-push que hoy no son compatibles con el proyecto.
 
 ## 2026-12-08: código abierto
 
