@@ -1,6 +1,6 @@
 # Cómo contribuir a Citéame
 
-Gracias por tu interés. Citéame lo mantiene una sola persona, así que las respuestas pueden tardar unos días.
+Gracias por tu interés. Citéame lo mantiene una sola persona, así que las respuestas pueden tardar unos días. Al participar aceptas el [código de conducta](CODE_OF_CONDUCT.md).
 
 > **Licencia:** el proyecto usa la [licencia MIT](LICENSE). Al mandar un pull request aceptas que tu aporte se publique con esa misma licencia. Para cambios grandes, abre primero un issue.
 
@@ -19,7 +19,7 @@ cp .env.example .env.local   # completa SESSION_SECRET
 npm run dev -- -p 3100
 ```
 
-No hace falta instalar Postgres: en local se usa PGlite.
+No hace falta instalar Postgres: en local se usa PGlite. También puedes abrirlo en GitHub Codespaces sin instalar nada.
 
 ## Antes de abrir un pull request
 

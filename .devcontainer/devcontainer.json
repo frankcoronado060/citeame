@@ -1,0 +1,12 @@
+{
+  "name": "Citéame",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "postCreateCommand": "npm ci && npx next typegen",
+  "forwardPorts": [3100],
+  "portsAttributes": { "3100": { "label": "Citéame" } },
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "vitest.explorer"]
+    }
+  }
+}

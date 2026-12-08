@@ -61,6 +61,8 @@ cp .env.example .env.local   # y completa al menos SESSION_SECRET
 npm run dev -- -p 3100
 ```
 
+O ábrelo sin instalar nada en GitHub Codespaces: botón **Code → Codespaces → Create codespace**. El entorno ya trae Node 24 y las dependencias.
+
 Abre http://localhost:3100 y crea un consultorio en `/registro`. Para crear un administrador local, pon un valor en `ADMIN_SETUP_TOKEN` y abre `/admin/configurar?token=<ese valor>`.
 
 Sin `ANTHROPIC_API_KEY`, la recepcionista solo responde con sus mensajes fijos (urgencias y autorización de datos). Sin llaves de Wompi, la activación se hace con códigos de acceso.

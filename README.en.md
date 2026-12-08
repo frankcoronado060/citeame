@@ -61,6 +61,8 @@ cp .env.example .env.local   # fill in at least SESSION_SECRET
 npm run dev -- -p 3100
 ```
 
+Or open it with nothing to install in GitHub Codespaces: **Code → Codespaces → Create codespace**. The environment comes with Node 24 and the dependencies.
+
 Open http://localhost:3100 and create a clinic at `/registro`. To create a local admin, set `ADMIN_SETUP_TOKEN` and open `/admin/configurar?token=<that value>`.
 
 Without `ANTHROPIC_API_KEY`, the receptionist only sends its fixed messages (emergencies and data consent). Without Wompi keys, accounts are activated with access codes.

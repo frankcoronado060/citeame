@@ -1,0 +1,28 @@
+name: Proponer una mejora
+description: Una idea para que Citéame le sirva mejor a los consultorios.
+labels: ["mejora"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué problema resuelve?
+      description: Cuéntalo desde el consultorio o el paciente, no desde el código.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: ¿Qué propones?
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas que consideraste
+  - type: checkboxes
+    id: alcance
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: Revisé el [ROADMAP](../blob/main/ROADMAP.md); la idea no es historia clínica electrónica ni integración con EPS (fuera del alcance por ahora).
+          required: true

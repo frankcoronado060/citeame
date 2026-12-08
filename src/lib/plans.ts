@@ -2,7 +2,7 @@ import type { Plan } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { formatMoney, formatUsd } from "./format";
 
-/** Planes de Citéame. Precios por validar con los primeros doctores (docs/estrategia.md). */
+/** Planes de Citéame. Precios por validar con los primeros doctores (se definen fuera de este repositorio). */
 export const PLAN_INFO: Record<Plan, { name: string; priceCop: number; description: string; features: string[] }> = {
   piloto: {
     name: "Piloto",

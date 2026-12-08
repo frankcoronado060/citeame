@@ -1,0 +1,36 @@
+name: Reportar un error
+description: Algo no funciona como debería.
+labels: ["error"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. **No pongas datos reales de pacientes, contraseñas ni llaves.**
+        Si es un problema de seguridad, no abras un issue: sigue [SECURITY.md](../blob/main/SECURITY.md).
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: ¿Qué pasó?
+      description: Qué hiciste, qué esperabas y qué viste en cambio.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Abrí /agenda
+        2. Hice clic en ...
+        3. Apareció ...
+    validations:
+      required: true
+  - type: input
+    id: entorno
+    attributes:
+      label: Entorno
+      placeholder: "Node 24, Windows 11, Chrome 140, base local (PGlite)"
+  - type: textarea
+    id: registros
+    attributes:
+      label: Mensajes de error o registros
+      render: text
